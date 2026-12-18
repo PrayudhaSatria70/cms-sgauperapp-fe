@@ -30,8 +30,8 @@ export function CatalogPage() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner (Sync-Cakrawala Style) */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-navy via-[#1C446C] to-teal p-6 text-white shadow-lg sm:p-8">
+      {/* Welcome Banner (#004354 -> #00718b Brand Gradient) */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-navy-deep via-navy to-teal p-6 text-white shadow-lg sm:p-8">
         <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-cyan/20 blur-3xl" />
         <div className="relative z-10 flex flex-col justify-between gap-5 md:flex-row md:items-center">
           <div>

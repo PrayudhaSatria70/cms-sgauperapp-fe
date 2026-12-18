@@ -6,6 +6,7 @@ import { Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles } from "lucide-react";
 import { signInFormSchema } from "@/contracts/auth";
 import { useAuth } from "@/app/auth-context";
 import { Badge, Button, FieldError, Input, Label, useToast } from "@/components/ui";
+import { SgaLogo } from "@/components/brand/SgaLogo";
 import type { z } from "zod";
 
 type LoginValues = z.infer<typeof signInFormSchema>;
@@ -58,11 +59,7 @@ export function LoginPage() {
         <div className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-teal/35 blur-3xl" />
 
         <div className="relative z-10 flex items-center gap-3">
-          <img src="/logo.svg" alt="SGA SuperApp" className="h-11 w-11 rounded-2xl shadow-lg" />
-          <div>
-            <div className="font-display text-lg font-bold tracking-tight">SGA SuperApp CMS</div>
-            <div className="text-xs text-cyan/80">Universitas Cakrawala · Operations Portal</div>
-          </div>
+          <SgaLogo variant="full" className="h-14 w-auto" />
         </div>
 
         <div className="relative z-10 max-w-md space-y-5">
@@ -94,12 +91,8 @@ export function LoginPage() {
       {/* Right Login Form */}
       <div className="flex flex-col justify-center px-5 py-10 sm:px-10 lg:px-16">
         <div className="mx-auto w-full max-w-md">
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <img src="/logo.svg" alt="SGA SuperApp" className="h-10 w-10 rounded-xl" />
-            <div>
-              <div className="font-display text-base font-bold text-navy">SGA SuperApp CMS</div>
-              <div className="text-xs text-navy/60">Cakrawala Control Plane</div>
-            </div>
+          <div className="mb-8 flex items-center gap-3 rounded-2xl bg-navy px-4 py-3 lg:hidden">
+            <SgaLogo variant="full" className="h-11 w-auto" />
           </div>
 
           <h2 className="font-display text-2xl font-bold tracking-tight text-navy">Masuk ke Dashboard CMS</h2>

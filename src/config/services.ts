@@ -52,7 +52,7 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     abacKey: null,
     basePath: "/services/superapp-auth",
     homePath: "/services/superapp-auth/home",
-    accentColor: "#16324F",
+    accentColor: "#004354",
     icon: ShieldCheck,
     menus: [
       { label: "Ringkasan", path: "/services/superapp-auth/home", icon: LayoutGrid, adminOnly: true },
@@ -69,7 +69,7 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     abacKey: "sga-superapp-profile",
     basePath: "/services/sga-profile",
     homePath: "/services/sga-profile/home",
-    accentColor: "#087EA4",
+    accentColor: "#00718b",
     icon: Building2,
     menus: [
       { label: "Ringkasan", path: "/services/sga-profile/home", icon: LayoutGrid },
@@ -88,7 +88,7 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     abacKey: "sga-superapp-ukm-profile",
     basePath: "/services/ukm-profile",
     homePath: "/services/ukm-profile/home",
-    accentColor: "#0F766E",
+    accentColor: "#005B70",
     icon: GraduationCap,
     menus: [
       { label: "Ringkasan", path: "/services/ukm-profile/home", icon: LayoutGrid },
@@ -104,7 +104,7 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     abacKey: "sga-superapp-cakfest",
     basePath: "/services/cakfest",
     homePath: "/services/cakfest/home",
-    accentColor: "#0369A1",
+    accentColor: "#0284A8",
     icon: Trophy,
     menus: [
       { label: "Ringkasan", path: "/services/cakfest/home", icon: LayoutGrid },

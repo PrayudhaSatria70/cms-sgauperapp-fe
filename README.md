@@ -12,7 +12,7 @@ Frontend Content Management System (CMS) terpadu untuk ekosistem **Cakrawala SGA
 |---|---|---|
 | **Core Framework** | React 19 + TypeScript 5.8 + Vite 6 | Port dev `5173` sudah selaras dengan `CORS_ORIGIN` pada `sga-superapp-gateway`. |
 | **Routing** | React Router v7 (SPA) | Nested route guards (`RequireAuth`, `RequireGuest`, `AccessGate`). |
-| **Styling & Design System** | Tailwind CSS v4 + `lucide-react` | Token warna & tipografi mengikuti `sync-cakrawala` (`#16324F` Navy, `#087EA4` Teal, `#DDF3F8` Cyan, `#F3F8FC` Surface, `DM Sans` & `Source Sans 3`). |
+| **Styling & Design System** | Tailwind CSS v4 + `lucide-react` | Palet hijau-teal SGA (`#00718b` primary, `#004354` deep surface, `#E2C15A` aksen emas, `#F2F8FA` background) + font `DM Sans` & `Source Sans 3`. |
 | **Validasi & Form** | Zod v4 + React Hook Form | Menggunakan versi Zod yang sama dengan backend untuk validasi UUID, URL, tanggal, dan enum. |
 | **Server State** | TanStack Query v5 | Memisahkan komponen UI dari data adapter sehingga mudah beralih dari Mock ke API asli. |
 | **Image Pipeline** | Browser Canvas WebP Converter | Otomatis mengonversi gambar upload ke `image/webp` maksimal `2 MB` sesuai aturan Cloudflare R2 backend. |
