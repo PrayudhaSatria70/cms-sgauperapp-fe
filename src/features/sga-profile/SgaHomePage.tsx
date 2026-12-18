@@ -48,10 +48,10 @@ export function SgaHomePage() {
             <Link key={s.label} to={s.to}>
               <Card className="transition hover:-translate-y-0.5 hover:border-teal/40 hover:shadow-md">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-navy/55">{s.label}</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-navy/55 dark:text-[#9FC3CC]">{s.label}</span>
                   <Icon className="h-4 w-4 text-teal" />
                 </div>
-                <div className="mt-2 font-display text-3xl font-bold text-navy">{s.value}</div>
+                <div className="mt-2 font-display text-3xl font-bold text-navy dark:text-white">{s.value}</div>
               </Card>
             </Link>
           );

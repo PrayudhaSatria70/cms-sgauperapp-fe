@@ -118,10 +118,10 @@ export function UkmProfilesPage() {
             <img src={r.logoUrl} alt={r.name} className="h-11 w-11 rounded-xl object-cover border border-border" />
           ) : null}
           <div>
-            <Link to={`/services/ukm-profile/profiles/${r.id}`} className="font-bold text-navy hover:text-teal">
+            <Link to={`/services/ukm-profile/profiles/${r.id}`} className="font-bold text-navy hover:text-teal dark:text-white dark:hover:text-[#7CD7E8]">
               {r.name}
             </Link>
-            <div className="text-xs text-navy/60 line-clamp-1">{r.vision}</div>
+            <div className="line-clamp-1 text-xs text-navy/60 dark:text-[#9FC3CC]">{r.vision}</div>
           </div>
         </div>
       ),
@@ -135,7 +135,7 @@ export function UkmProfilesPage() {
       key: "members",
       header: "Anggota",
       render: (r) => (
-        <span className="inline-flex items-center gap-1 text-xs font-semibold text-navy">
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-navy dark:text-white">
           <Users className="h-3.5 w-3.5 text-teal" />
           {r.membersCount}
         </span>

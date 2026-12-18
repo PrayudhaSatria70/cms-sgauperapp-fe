@@ -341,7 +341,7 @@ export function CakfestCompetitionDetailPage() {
       </div>
 
       {/* Adaptive Tab Navigation */}
-      <div className="flex flex-wrap gap-2 rounded-2xl border border-border bg-white p-1.5">
+      <div className="flex flex-wrap gap-2 rounded-2xl border border-border bg-white p-1.5 dark:bg-[#0D232B]">
         {availableTabs.map((t) => {
           const Icon = t.icon;
           const active = tab === t.key;
@@ -352,7 +352,9 @@ export function CakfestCompetitionDetailPage() {
               onClick={() => setTab(t.key)}
               className={cn(
                 "inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer",
-                active ? "bg-navy text-white shadow-xs" : "text-navy/65 hover:bg-surface hover:text-navy",
+                active
+                  ? "bg-navy text-white shadow-xs"
+                  : "text-navy/65 hover:bg-surface hover:text-navy dark:text-[#9FC3CC] dark:hover:bg-white/10 dark:hover:text-white",
               )}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -366,7 +368,7 @@ export function CakfestCompetitionDetailPage() {
       {tab === "stages" ? (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-navy/65">Urutan babak harus unik per kompetisi.</p>
+            <p className="text-xs text-navy/65 dark:text-[#9FC3CC]">Urutan babak harus unik per kompetisi.</p>
             <Button
               size="sm"
               icon={<Plus className="h-3.5 w-3.5" />}
@@ -384,7 +386,7 @@ export function CakfestCompetitionDetailPage() {
               <Card key={s.id} className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Badge tone="info">Order #{s.order}</Badge>
-                  <span className="font-bold text-navy">{s.name}</span>
+                  <span className="font-bold text-navy dark:text-white">{s.name}</span>
                 </div>
                 <Button
                   variant="ghost"
@@ -402,7 +404,7 @@ export function CakfestCompetitionDetailPage() {
       {tab === "teams" && comp.scoringType === "head2head" ? (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-navy/75 cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-navy/75 dark:text-[#CBE3EA] cursor-pointer">
               <input
                 type="checkbox"
                 checked={includeDeletedTeams}
@@ -437,10 +439,10 @@ export function CakfestCompetitionDetailPage() {
                     ) : null}
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-display text-base font-bold text-navy">{team.teamName}</h3>
+                        <h3 className="font-display text-base font-bold text-navy dark:text-white">{team.teamName}</h3>
                         {team.deletedAt ? <Badge tone="danger">Soft Deleted</Badge> : null}
                       </div>
-                      <p className="text-xs text-navy/60">{team.institutionName || "Independen"}</p>
+                      <p className="text-xs text-navy/60 dark:text-[#9FC3CC]">{team.institutionName || "Independen"}</p>
                     </div>
                   </div>
                   {!team.deletedAt ? (
@@ -453,7 +455,7 @@ export function CakfestCompetitionDetailPage() {
                   ) : null}
                 </div>
 
-                <div className="rounded-xl bg-surface/80 px-3 py-2 text-xs text-navy/75">
+                <div className="rounded-xl bg-surface/80 px-3 py-2 text-xs text-navy/75 dark:bg-[#081A21] dark:text-[#CBE3EA]">
                   Leader: <strong>{team.leaderEmail}</strong> · {team.leaderPhone}
                 </div>
 
@@ -506,14 +508,14 @@ export function CakfestCompetitionDetailPage() {
                     </Badge>
                     {m.result ? <Badge tone="warning">{m.result}</Badge> : null}
                   </div>
-                  <div className="font-display text-lg font-bold text-navy">
+                  <div className="font-display text-lg font-bold text-navy dark:text-white">
                     {m.leftTeam?.teamName ?? "?"}{" "}
-                    <span className="mx-2 rounded-lg bg-navy px-2.5 py-0.5 text-sm text-white">
+                    <span className="mx-2 rounded-lg bg-navy px-2.5 py-0.5 text-sm text-white dark:bg-teal">
                       {m.leftScore} : {m.rightScore}
                     </span>{" "}
                     {m.rightTeam?.teamName ?? "?"}
                   </div>
-                  <div className="text-xs text-navy/60">
+                  <div className="text-xs text-navy/60 dark:text-[#9FC3CC]">
                     {formatDateTime(m.startTime)} · {m.location}
                   </div>
                 </div>
@@ -575,21 +577,21 @@ export function CakfestCompetitionDetailPage() {
               <Card key={c.id} className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-display text-base font-bold text-navy">{c.fullname}</h3>
+                    <h3 className="font-display text-base font-bold text-navy dark:text-white">{c.fullname}</h3>
                     <Badge tone="info">{c.stage?.name ?? "Stage"}</Badge>
                     <Badge tone={c.status === "winner" ? "success" : c.status === "eliminated" ? "danger" : "neutral"}>
                       {c.status}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-xs text-navy/60">
+                  <p className="mt-1 text-xs text-navy/60 dark:text-[#9FC3CC]">
                     {c.email} · {c.phone}
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="rounded-xl bg-cyan/70 px-3.5 py-2 text-center">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-teal">Total Score</div>
-                    <div className="font-display text-xl font-bold text-navy">{c.totalScore}</div>
+                  <div className="rounded-xl bg-cyan/70 px-3.5 py-2 text-center dark:bg-[#0D3A47]">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-teal dark:text-[#7CD7E8]">Total Score</div>
+                    <div className="font-display text-xl font-bold text-navy dark:text-white">{c.totalScore}</div>
                   </div>
                   <Button size="sm" onClick={() => setScoringContestant(c)}>
                     Nilai Juri
@@ -686,8 +688,8 @@ export function CakfestCompetitionDetailPage() {
         subtitle="Maksimal 1 anggota dengan role 'leader' per tim"
       >
         <div className="space-y-5">
-          <div className="space-y-3 rounded-xl border border-border bg-surface/60 p-3.5">
-            <div className="text-xs font-bold uppercase tracking-wider text-navy/60">Tambah Anggota</div>
+          <div className="space-y-3 rounded-xl border border-border bg-surface/60 p-3.5 dark:bg-[#081A21]">
+            <div className="text-xs font-bold uppercase tracking-wider text-navy/60 dark:text-[#9FC3CC]">Tambah Anggota</div>
             <Input placeholder="Nama anggota" value={memberName} onChange={(e) => setMemberName(e.target.value)} />
             <div className="grid grid-cols-2 gap-2">
               <Select value={memberRole} onChange={(e) => setMemberRole(e.target.value as TeamMemberRole)}>
@@ -704,10 +706,10 @@ export function CakfestCompetitionDetailPage() {
 
           <div className="space-y-2">
             {(teamMembersQuery.data ?? []).map((tm) => (
-              <div key={tm.id} className="flex items-center justify-between rounded-xl border border-border px-3.5 py-2.5">
+              <div key={tm.id} className="flex items-center justify-between rounded-xl border border-border px-3.5 py-2.5 dark:bg-[#081A21]">
                 <div>
-                  <div className="text-sm font-bold text-navy">{tm.memberName}</div>
-                  <div className="text-xs text-navy/55">{tm.studentIdNumber || "Tanpa NIM"}</div>
+                  <div className="text-sm font-bold text-navy dark:text-white">{tm.memberName}</div>
+                  <div className="text-xs text-navy/55 dark:text-[#9FC3CC]">{tm.studentIdNumber || "Tanpa NIM"}</div>
                 </div>
                 <Badge tone={tm.role === "leader" ? "navy" : "neutral"}>{tm.role}</Badge>
               </div>
@@ -815,7 +817,7 @@ export function CakfestCompetitionDetailPage() {
         subtitle={`${eventMatch?.leftTeam?.teamName ?? ""} vs ${eventMatch?.rightTeam?.teamName ?? ""}`}
       >
         <div className="space-y-5">
-          <div className="space-y-3 rounded-xl border border-border bg-surface/60 p-3.5">
+          <div className="space-y-3 rounded-xl border border-border bg-surface/60 p-3.5 dark:bg-[#081A21]">
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <Label>Menit ke-</Label>
@@ -839,12 +841,12 @@ export function CakfestCompetitionDetailPage() {
 
           <div className="space-y-2">
             {(matchEventsQuery.data ?? []).map((ev) => (
-              <div key={ev.id} className="flex items-center justify-between rounded-xl border border-border px-3.5 py-2.5">
+              <div key={ev.id} className="flex items-center justify-between rounded-xl border border-border px-3.5 py-2.5 dark:bg-[#081A21]">
                 <div className="flex items-center gap-3">
                   <Badge tone="navy">{ev.minute}'</Badge>
                   <div>
-                    <div className="text-xs font-bold uppercase text-teal">{ev.teamContext} team</div>
-                    <div className="text-sm text-navy">{ev.detail || "—"}</div>
+                    <div className="text-xs font-bold uppercase text-teal dark:text-[#7CD7E8]">{ev.teamContext} team</div>
+                    <div className="text-sm text-navy dark:text-white">{ev.detail || "—"}</div>
                   </div>
                 </div>
               </div>
@@ -909,7 +911,7 @@ export function CakfestCompetitionDetailPage() {
         subtitle="judgeUserId & stageId diisi otomatis oleh backend dari session & stage aktif"
       >
         <div className="space-y-5">
-          <div className="space-y-3 rounded-xl border border-border bg-surface/60 p-3.5">
+          <div className="space-y-3 rounded-xl border border-border bg-surface/60 p-3.5 dark:bg-[#081A21]">
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <Label>Tipe</Label>
@@ -933,14 +935,14 @@ export function CakfestCompetitionDetailPage() {
 
           <div className="space-y-2">
             {(contestantEventsQuery.data ?? []).map((ev) => (
-              <div key={ev.id} className="flex items-center justify-between rounded-xl border border-border px-3.5 py-2.5">
+              <div key={ev.id} className="flex items-center justify-between rounded-xl border border-border px-3.5 py-2.5 dark:bg-[#081A21]">
                 <div>
                   <Badge tone={ev.type === "plus" ? "success" : "danger"}>
                     {ev.type === "plus" ? `+${ev.value}` : `-${ev.value}`}
                   </Badge>
-                  <div className="mt-1 text-xs text-navy">{ev.detail || "Tanpa catatan"}</div>
+                  <div className="mt-1 text-xs text-navy dark:text-white">{ev.detail || "Tanpa catatan"}</div>
                 </div>
-                <span className="text-[11px] text-navy/50">{formatDateTime(ev.createdAt)}</span>
+                <span className="text-[11px] text-navy/50 dark:text-[#9FC3CC]">{formatDateTime(ev.createdAt)}</span>
               </div>
             ))}
           </div>

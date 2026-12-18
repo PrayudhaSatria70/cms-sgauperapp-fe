@@ -69,8 +69,8 @@ export function CakfestCategoriesPage() {
   });
 
   const columns: Column<CakfestCategory>[] = [
-    { key: "name", header: "Nama Kategori", render: (r) => <span className="font-semibold text-navy">{r.name}</span> },
-    { key: "created", header: "Dibuat", render: (r) => <span className="text-xs text-navy/55">{formatDate(r.createdAt)}</span> },
+    { key: "name", header: "Nama Kategori", render: (r) => <span className="font-semibold text-navy dark:text-white">{r.name}</span> },
+    { key: "created", header: "Dibuat", render: (r) => <span className="text-xs text-navy/55 dark:text-[#9FC3CC]">{formatDate(r.createdAt)}</span> },
   ];
 
   return (

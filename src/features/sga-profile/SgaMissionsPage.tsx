@@ -82,8 +82,8 @@ export function SgaMissionsPage() {
       header: "Judul Misi",
       render: (r) => (
         <div>
-          <div className="font-semibold text-navy">{r.title}</div>
-          <div className="text-xs text-navy/60 line-clamp-2">{r.description}</div>
+          <div className="font-semibold text-navy dark:text-white">{r.title}</div>
+          <div className="line-clamp-2 text-xs text-navy/60 dark:text-[#9FC3CC]">{r.description}</div>
         </div>
       ),
     },

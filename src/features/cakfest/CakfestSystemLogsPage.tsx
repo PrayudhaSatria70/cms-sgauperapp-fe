@@ -19,13 +19,13 @@ export function CakfestSystemLogsPage() {
     {
       key: "time",
       header: "Timestamp",
-      render: (r) => <span className="text-xs font-medium text-navy/65">{formatDateTime(r.createdAt)}</span>,
+      render: (r) => <span className="text-xs font-medium text-navy/65 dark:text-[#9FC3CC]">{formatDateTime(r.createdAt)}</span>,
     },
     {
       key: "detail",
       header: "Aktivitas Sistem (Append-Only)",
       render: (r) => (
-        <div className="flex items-center gap-2 font-medium text-navy">
+        <div className="flex items-center gap-2 font-medium text-navy dark:text-white">
           <ScrollText className="h-3.5 w-3.5 shrink-0 text-teal" />
           <span>{r.eventDetail}</span>
         </div>

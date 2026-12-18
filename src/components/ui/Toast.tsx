@@ -53,10 +53,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={item.id}
               className={cn(
-                "pointer-events-auto flex items-start gap-3 rounded-xl border bg-white/95 p-3.5 shadow-xl backdrop-blur-md transition-all",
-                item.tone === "success" && "border-emerald-200",
-                item.tone === "error" && "border-red-200",
-                item.tone === "info" && "border-teal/25",
+                "pointer-events-auto flex items-start gap-3 rounded-xl border bg-white/95 p-3.5 shadow-xl backdrop-blur-md transition-all dark:bg-[#0D232B]/95",
+                item.tone === "success" && "border-emerald-200 dark:border-emerald-800",
+                item.tone === "error" && "border-red-200 dark:border-red-800",
+                item.tone === "info" && "border-teal/25 dark:border-teal/50",
               )}
             >
               <Icon
@@ -68,13 +68,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 )}
               />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-navy">{item.title}</p>
-                {item.description ? <p className="mt-0.5 text-xs text-navy/65">{item.description}</p> : null}
+                <p className="text-sm font-semibold text-navy dark:text-white">{item.title}</p>
+                {item.description ? <p className="mt-0.5 text-xs text-navy/65 dark:text-[#9FC3CC]">{item.description}</p> : null}
               </div>
               <button
                 type="button"
                 onClick={() => dismiss(item.id)}
-                className="rounded-md p-1 text-navy/40 hover:bg-surface hover:text-navy cursor-pointer"
+                className="rounded-md p-1 text-navy/40 hover:bg-surface hover:text-navy dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white cursor-pointer"
                 aria-label="Tutup notifikasi"
               >
                 <X className="h-3.5 w-3.5" />

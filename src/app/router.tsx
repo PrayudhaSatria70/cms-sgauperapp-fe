@@ -3,8 +3,10 @@ import { AccessGate, RequireAuth, RequireGuest } from "./guards";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { CatalogPage } from "@/features/auth/CatalogPage";
 import { ProfilePage } from "@/features/auth/ProfilePage";
+import { SettingsPage } from "@/features/auth/SettingsPage";
 import { AuthHomePage } from "@/features/auth/AuthHomePage";
 import { AccountsPage } from "@/features/auth/AccountsPage";
+import { AccessBindingPage } from "@/features/auth/AccessBindingPage";
 import { RolesPage } from "@/features/auth/RolesPage";
 import { PermissionsMatrixPage } from "@/features/auth/PermissionsMatrixPage";
 import { SgaHomePage } from "@/features/sga-profile/SgaHomePage";
@@ -35,6 +37,7 @@ const router = createBrowserRouter([
     children: [
       { path: "/catalog", element: <CatalogPage /> },
       { path: "/profile", element: <ProfilePage /> },
+      { path: "/settings", element: <SettingsPage /> },
 
       // Service 1: Auth & RBAC (Admin Only)
       {
@@ -50,6 +53,14 @@ const router = createBrowserRouter([
         element: (
           <AccessGate abacKey={null} adminOnly>
             <AccountsPage />
+          </AccessGate>
+        ),
+      },
+      {
+        path: "/services/superapp-auth/access-binding",
+        element: (
+          <AccessGate abacKey={null} adminOnly>
+            <AccessBindingPage />
           </AccessGate>
         ),
       },

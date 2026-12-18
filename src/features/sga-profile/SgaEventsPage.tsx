@@ -105,8 +105,8 @@ export function SgaEventsPage() {
             <img src={r.logo_path} alt={r.name} className="h-11 w-14 rounded-xl object-cover border border-border" />
           ) : null}
           <div>
-            <div className="font-semibold text-navy">{r.name}</div>
-            <div className="mt-0.5 flex items-center gap-1 text-xs text-navy/60">
+            <div className="font-semibold text-navy dark:text-white">{r.name}</div>
+            <div className="mt-0.5 flex items-center gap-1 text-xs text-navy/60 dark:text-[#9FC3CC]">
               <MapPin className="h-3 w-3" /> {r.location}
             </div>
           </div>
@@ -117,12 +117,12 @@ export function SgaEventsPage() {
       key: "schedule",
       header: "Jadwal",
       render: (r) => (
-        <div className="text-xs text-navy/75">
+        <div className="text-xs text-navy/75 dark:text-[#CBE3EA]">
           <div className="flex items-center gap-1">
             <CalendarDays className="h-3 w-3 text-teal" />
             {formatDateTime(r.start_date)}
           </div>
-          <div className="text-navy/50">s/d {formatDateTime(r.end_date)}</div>
+          <div className="text-navy/50 dark:text-[#84AAB5]">s/d {formatDateTime(r.end_date)}</div>
         </div>
       ),
     },

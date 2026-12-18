@@ -78,8 +78,8 @@ export function SgaRolesPage() {
         </Badge>
       ),
     },
-    { key: "name", header: "Nama Jabatan", render: (r) => <span className="font-semibold text-navy">{r.name}</span> },
-    { key: "members", header: "Pemegang Jabatan", render: (r) => <span className="text-xs text-navy/65">{r.memberCount} anggota</span> },
+    { key: "name", header: "Nama Jabatan", render: (r) => <span className="font-semibold text-navy dark:text-white">{r.name}</span> },
+    { key: "members", header: "Pemegang Jabatan", render: (r) => <span className="text-xs text-navy/65 dark:text-[#9FC3CC]">{r.memberCount} anggota</span> },
   ];
 
   return (

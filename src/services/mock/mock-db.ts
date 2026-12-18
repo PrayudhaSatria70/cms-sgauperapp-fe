@@ -1,5 +1,6 @@
 import { newId, type PaginationMeta, type ServicesAccessMap } from "@/contracts/common";
 import type {
+  AccessBindingEntity,
   ActionEntity,
   AuthUser,
   ResourceEntity,
@@ -31,7 +32,7 @@ import type {
   CakfestTimeline,
 } from "@/contracts/cakfest";
 
-const STORAGE_KEY = "sga_cms_mock_db_v1";
+const STORAGE_KEY = "sga_cms_mock_db_v6";
 
 export interface MockDbState {
   currentUserId: string | null;
@@ -42,6 +43,7 @@ export interface MockDbState {
   actions: ActionEntity[];
   rolePermissions: RolePermissionEntity[];
   userRoles: UserRoleEntity[];
+  accessBindings: AccessBindingEntity[];
 
   sgaMissions: SgaMission[];
   sgaDivisions: SgaDivision[];
@@ -89,10 +91,9 @@ export function createSeedState(): MockDbState {
   const actUpdate = "01950000-0000-7000-8000-000000000203";
   const actDelete = "01950000-0000-7000-8000-000000000204";
 
-  const roleSuperAdmin = "01950000-0000-7000-8000-000000000301";
-  const roleSgaEditor = "01950000-0000-7000-8000-000000000302";
-  const roleUkmAdmin = "01950000-0000-7000-8000-000000000303";
-  const roleCakfestJudge = "01950000-0000-7000-8000-000000000304";
+  const roleAdmin = "01950000-0000-7000-8000-000000000301";
+  const roleUser = "01950000-0000-7000-8000-000000000302";
+  const roleServiceAccount = "01950000-0000-7000-8000-000000000303";
 
   const userAdminId = "01950000-0000-7000-8000-000000000401";
   const userSgaId = "01950000-0000-7000-8000-000000000402";
@@ -154,10 +155,9 @@ export function createSeedState(): MockDbState {
   ];
 
   const roles: RoleEntity[] = [
-    { id: roleSuperAdmin, name: "super-admin", description: "Akses penuh seluruh service & manajemen RBAC", createdAt: now },
-    { id: roleSgaEditor, name: "sga-editor", description: "Pengelola konten profil SGA", createdAt: now },
-    { id: roleUkmAdmin, name: "ukm-coordinator", description: "Pengelola direktori UKM Cakrawala", createdAt: now },
-    { id: roleCakfestJudge, name: "cakfest-committee", description: "Panitia & juri operasional Cakfest", createdAt: now },
+    { id: roleAdmin, name: "admin", systemRole: "admin", description: "Administrator penuh untuk seluruh layanan dan konfigurasi CMS", status: "approved", createdAt: now },
+    { id: roleUser, name: "user", systemRole: "user", description: "Pengguna operasional terlingkup untuk pengelolaan konten layanan", status: "approved", createdAt: now },
+    { id: roleServiceAccount, name: "service account", systemRole: "service account", description: "Akun layanan administratif lintas divisi & service", status: "approved", createdAt: now },
   ];
 
   const rolePermissions: RolePermissionEntity[] = [];
@@ -178,22 +178,24 @@ export function createSeedState(): MockDbState {
     }
   };
 
-  // Super Admin gets everything
-  addPerms(roleSuperAdmin, svcSgaId, sgaResourceNames, [actRead, actCreate, actUpdate, actDelete]);
-  addPerms(roleSuperAdmin, svcUkmId, ukmResourceNames, [actRead, actCreate, actUpdate, actDelete]);
-  addPerms(roleSuperAdmin, svcCakId, cakfestResourceNames.filter((r) => r !== "system_log"), [actRead, actCreate, actUpdate, actDelete]);
-  addPerms(roleSuperAdmin, svcCakId, ["system_log"], [actRead]);
+  // Admin & Service Account get full permissions
+  for (const fullRole of [roleAdmin, roleServiceAccount]) {
+    addPerms(fullRole, svcSgaId, sgaResourceNames, [actRead, actCreate, actUpdate, actDelete]);
+    addPerms(fullRole, svcUkmId, ukmResourceNames, [actRead, actCreate, actUpdate, actDelete]);
+    addPerms(fullRole, svcCakId, cakfestResourceNames.filter((r) => r !== "system_log"), [actRead, actCreate, actUpdate, actDelete]);
+    addPerms(fullRole, svcCakId, ["system_log"], [actRead]);
+  }
 
-  // Scoped roles
-  addPerms(roleSgaEditor, svcSgaId, sgaResourceNames, [actRead, actCreate, actUpdate]);
-  addPerms(roleUkmAdmin, svcUkmId, ukmResourceNames, [actRead, actCreate, actUpdate, actDelete]);
+  // User gets scoped operational permissions
+  addPerms(roleUser, svcSgaId, sgaResourceNames, [actRead, actCreate, actUpdate]);
+  addPerms(roleUser, svcUkmId, ukmResourceNames, [actRead, actCreate, actUpdate, actDelete]);
   addPerms(
-    roleCakfestJudge,
+    roleUser,
     svcCakId,
     ["category", "competition", "timeline", "stage", "team", "team_member", "match", "match_event", "contestant", "contestant_event", "storage"],
     [actRead, actCreate, actUpdate],
   );
-  addPerms(roleCakfestJudge, svcCakId, ["system_log"], [actRead]);
+  addPerms(roleUser, svcCakId, ["system_log"], [actRead]);
 
   const users: Array<AuthUser & { password: string }> = [
     {
@@ -202,6 +204,7 @@ export function createSeedState(): MockDbState {
       email: "admin@sga-cakrawala.org",
       password: "Password123!",
       role: "admin",
+      division: "Executive Board",
       banned: false,
       createdAt: now,
     },
@@ -211,6 +214,7 @@ export function createSeedState(): MockDbState {
       email: "sga.editor@sga-cakrawala.org",
       password: "Password123!",
       role: "user",
+      division: "Media And Information",
       banned: false,
       createdAt: now,
     },
@@ -220,25 +224,142 @@ export function createSeedState(): MockDbState {
       email: "ukm.coord@sga-cakrawala.org",
       password: "Password123!",
       role: "user",
+      division: "UKM Development",
       banned: false,
       createdAt: now,
     },
     {
       id: userJudgeId,
       name: "Dimas Panitia Cakfest",
-      email: "cakfest@sga-cakrawala.org",
+      email: "panitia.cakfest@sga-cakrawala.org",
       password: "Password123!",
       role: "user",
+      division: "Research And Technology",
+      banned: false,
+      createdAt: now,
+    },
+    {
+      id: "01950000-0000-7000-8000-000000000405",
+      name: "Auth Service Admin",
+      email: "authserviceadmin@sga-cakrawala.org",
+      password: "Password123!",
+      role: "service account",
+      division: "Executive Board",
+      banned: false,
+      createdAt: now,
+    },
+    {
+      id: "01950000-0000-7000-8000-000000000406",
+      name: "Cakfest Service Account",
+      email: "cakfest@sga-cakrawala.org",
+      password: "Password123!",
+      role: "service account",
+      division: "Research And Technology",
+      banned: false,
+      createdAt: now,
+    },
+    {
+      id: "01950000-0000-7000-8000-000000000407",
+      name: "SGA Profile Service Account",
+      email: "sgaprofile@gmail.com",
+      password: "Password123!",
+      role: "service account",
+      division: "Executive Board",
+      banned: false,
+      createdAt: now,
+    },
+    {
+      id: "01950000-0000-7000-8000-000000000408",
+      name: "Media Service Account",
+      email: "media@cakrawala.com",
+      password: "Password123!",
+      role: "service account",
+      division: "Media And Information",
+      banned: false,
+      createdAt: now,
+    },
+    {
+      id: "01950000-0000-7000-8000-000000000409",
+      name: "Public Relations Service Account",
+      email: "pr@cakrawala.com",
+      password: "Password123!",
+      role: "service account",
+      division: "Public And Community Relations",
+      banned: false,
+      createdAt: now,
+    },
+    {
+      id: "01950000-0000-7000-8000-000000000410",
+      name: "ICD Service Account",
+      email: "icd@cakrawala.com",
+      password: "Password123!",
+      role: "service account",
+      division: "Intellectual And Career Development",
+      banned: false,
+      createdAt: now,
+    },
+    {
+      id: "01950000-0000-7000-8000-000000000411",
+      name: "BNP Service Account",
+      email: "bnp@cakrawala.com",
+      password: "Password123!",
+      role: "service account",
+      division: "Business And Partnership",
+      banned: false,
+      createdAt: now,
+    },
+    {
+      id: "01950000-0000-7000-8000-000000000412",
+      name: "Advo Service Account",
+      email: "advo@cakrawala.com",
+      password: "Password123!",
+      role: "service account",
+      division: "Student Advocacy And Welfare",
+      banned: false,
+      createdAt: now,
+    },
+    {
+      id: "01950000-0000-7000-8000-000000000413",
+      name: "UKM Service Account",
+      email: "ukm@cakrawala.com",
+      password: "Password123!",
+      role: "service account",
+      division: "UKM Development",
       banned: false,
       createdAt: now,
     },
   ];
 
+  const serviceAccountUserIds = [
+    "01950000-0000-7000-8000-000000000405",
+    "01950000-0000-7000-8000-000000000406",
+    "01950000-0000-7000-8000-000000000407",
+    "01950000-0000-7000-8000-000000000408",
+    "01950000-0000-7000-8000-000000000409",
+    "01950000-0000-7000-8000-000000000410",
+    "01950000-0000-7000-8000-000000000411",
+    "01950000-0000-7000-8000-000000000412",
+    "01950000-0000-7000-8000-000000000413",
+  ];
+
   const userRoles: UserRoleEntity[] = [
-    { userId: userAdminId, roleId: roleSuperAdmin, createdAt: now },
-    { userId: userSgaId, roleId: roleSgaEditor, createdAt: now },
-    { userId: userUkmId, roleId: roleUkmAdmin, createdAt: now },
-    { userId: userJudgeId, roleId: roleCakfestJudge, createdAt: now },
+    { userId: userAdminId, roleId: roleAdmin, createdAt: now },
+    { userId: userSgaId, roleId: roleUser, createdAt: now },
+    { userId: userUkmId, roleId: roleUser, createdAt: now },
+    { userId: userJudgeId, roleId: roleUser, createdAt: now },
+    ...serviceAccountUserIds.map((uid) => ({ userId: uid, roleId: roleServiceAccount, createdAt: now })),
+  ];
+
+  const accessBindings: AccessBindingEntity[] = [
+    { id: "01950000-0000-7000-8a10-000000000001", roleId: roleAdmin, serviceId: svcSgaId, status: "approved", note: "Akses penuh Administrator", updatedBy: "Sandhy Super Admin", updatedAt: now },
+    { id: "01950000-0000-7000-8a10-000000000002", roleId: roleAdmin, serviceId: svcUkmId, status: "approved", note: "Akses penuh Administrator", updatedBy: "Sandhy Super Admin", updatedAt: now },
+    { id: "01950000-0000-7000-8a10-000000000003", roleId: roleAdmin, serviceId: svcCakId, status: "approved", note: "Akses penuh Administrator", updatedBy: "Sandhy Super Admin", updatedAt: now },
+    { id: "01950000-0000-7000-8a10-000000000004", roleId: roleUser, serviceId: svcSgaId, status: "approved", note: "Disetujui untuk pengelolaan profil SGA", updatedBy: "Sandhy Super Admin", updatedAt: now },
+    { id: "01950000-0000-7000-8a10-000000000005", roleId: roleUser, serviceId: svcUkmId, status: "approved", note: "Disetujui untuk direktori UKM aktif", updatedBy: "Sandhy Super Admin", updatedAt: now },
+    { id: "01950000-0000-7000-8a10-000000000006", roleId: roleUser, serviceId: svcCakId, status: "approved", note: "Operasional pertandingan & juri Cakfest", updatedBy: "Sandhy Super Admin", updatedAt: now },
+    { id: "01950000-0000-7000-8a10-000000000007", roleId: roleServiceAccount, serviceId: svcSgaId, status: "approved", note: "Service Account akses penuh", updatedBy: "Sandhy Super Admin", updatedAt: now },
+    { id: "01950000-0000-7000-8a10-000000000008", roleId: roleServiceAccount, serviceId: svcUkmId, status: "approved", note: "Service Account akses penuh", updatedBy: "Sandhy Super Admin", updatedAt: now },
+    { id: "01950000-0000-7000-8a10-000000000009", roleId: roleServiceAccount, serviceId: svcCakId, status: "approved", note: "Service Account akses penuh", updatedBy: "Sandhy Super Admin", updatedAt: now },
   ];
 
   // --- SGA Profile Seed (snake_case) ---
@@ -725,6 +846,7 @@ export function createSeedState(): MockDbState {
     actions,
     rolePermissions,
     userRoles,
+    accessBindings,
     sgaMissions,
     sgaDivisions,
     sgaRoles,
@@ -794,14 +916,24 @@ export function resetMockDb(): MockDbState {
 
 /**
  * Menghitung map `X-Services-Access` dari `user_role` + `role_permission`,
- * identik dengan mekanisme Better Auth session service di `apps/auth`.
+ * dengan syarat role berstatus "approved" dan accessBinding (Role <-> Service) berstatus "approved".
  */
 export function buildServicesAccessForUser(db: MockDbState, userId: string): ServicesAccessMap {
-  const assignedRoleIds = db.userRoles.filter((ur) => ur.userId === userId).map((ur) => ur.roleId);
+  const approvedRoleIds = new Set(
+    db.roles.filter((r) => r.status === "approved").map((r) => r.id),
+  );
+  const assignedRoleIds = db.userRoles
+    .filter((ur) => ur.userId === userId && approvedRoleIds.has(ur.roleId))
+    .map((ur) => ur.roleId);
   const access: ServicesAccessMap = {};
 
   for (const rp of db.rolePermissions) {
     if (!assignedRoleIds.includes(rp.roleId)) continue;
+    const binding = db.accessBindings.find(
+      (b) => b.roleId === rp.roleId && b.serviceId === rp.serviceId,
+    );
+    if (binding && binding.status !== "approved") continue;
+
     const svc = db.services.find((s) => s.id === rp.serviceId);
     const res = db.resources.find((r) => r.id === rp.resourceId);
     const act = db.actions.find((a) => a.id === rp.actionId);

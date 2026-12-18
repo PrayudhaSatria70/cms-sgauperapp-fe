@@ -21,6 +21,7 @@ import {
   type Column,
 } from "@/components/ui";
 import { ImageUploadField } from "@/components/media/ImageUploadField";
+import { safeHttpUrl } from "@/utils/url";
 import type { z } from "zod";
 
 type MemberValues = z.infer<typeof sgaMemberSchema>;
@@ -133,18 +134,18 @@ export function SgaMembersPage() {
             </div>
           )}
           <div>
-            <div className="font-semibold text-navy">{r.fullname}</div>
-            {r.linkedin_url ? (
+            <div className="font-semibold text-navy dark:text-white">{r.fullname}</div>
+            {safeHttpUrl(r.linkedin_url) ? (
               <a
-                href={r.linkedin_url}
+                href={safeHttpUrl(r.linkedin_url)!}
                 target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-teal hover:underline"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-teal hover:underline dark:text-[#7CD7E8]"
               >
                 LinkedIn <ExternalLink className="h-3 w-3" />
               </a>
             ) : (
-              <span className="text-[11px] text-navy/45">Tanpa LinkedIn</span>
+              <span className="text-[11px] text-navy/45 dark:text-[#84AAB5]">Tanpa LinkedIn</span>
             )}
           </div>
         </div>

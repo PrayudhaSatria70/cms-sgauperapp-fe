@@ -1,22 +1,123 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { resetMockDb, readMockDb, buildServicesAccessForUser } from "@/services/mock/mock-db";
+import { authMockService } from "@/services/mock/auth.mock";
 import { cakfestMockService } from "@/services/mock/cakfest.mock";
 import { sgaProfileMockService } from "@/services/mock/sga-profile.mock";
+import { ACCESS_STATUS, SGA_ACCOUNT_DIVISIONS, SYSTEM_ROLES } from "@/contracts/auth";
 import { sgaEventSchema } from "@/contracts/sga-profile";
 import { cakfestMatchSchema } from "@/contracts/cakfest";
+import { safeHttpUrl, sanitizeInternalRedirect } from "@/utils/url";
 
-describe("SGA SuperApp CMS Contracts & Mock Business Rules", () => {
+describe("SGA SuperApp CMS Contracts, Security & Mock Business Rules", () => {
   beforeEach(() => {
     resetMockDb();
   });
 
-  it("computes X-Services-Access correctly for scoped user", () => {
+  it("includes 3 unified system roles, 8 divisions, and 4 access statuses", () => {
+    expect(SGA_ACCOUNT_DIVISIONS).toEqual([
+      "Executive Board",
+      "Media And Information",
+      "Research And Technology",
+      "Public And Community Relations",
+      "UKM Development",
+      "Business And Partnership",
+      "Intellectual And Career Development",
+      "Student Advocacy And Welfare",
+    ]);
+    expect(SYSTEM_ROLES).toEqual(["admin", "user", "service account"]);
+    expect(ACCESS_STATUS).toEqual(["approved", "pending", "rejected", "revoked"]);
+  });
+
+  it("seeds all 9 Service Accounts with unified role service account", async () => {
+    const expectedEmails = [
+      "authserviceadmin@sga-cakrawala.org",
+      "cakfest@sga-cakrawala.org",
+      "sgaprofile@gmail.com",
+      "media@cakrawala.com",
+      "pr@cakrawala.com",
+      "icd@cakrawala.com",
+      "bnp@cakrawala.com",
+      "advo@cakrawala.com",
+      "ukm@cakrawala.com",
+    ];
+    const res = await authMockService.getUsers(1, 50, undefined, { role: "service account" });
+    expect(res.users).toHaveLength(9);
+    for (const email of expectedEmails) {
+      const found = res.users.find((u) => u.email === email);
+      expect(found).toBeDefined();
+      expect(found?.role).toBe("service account");
+    }
+  });
+
+  it("creates user with unified system role & division and updates system role", async () => {
+    const created = await authMockService.createUser({
+      name: "Tariq Staff",
+      email: "tariq@sga-cakrawala.org",
+      password: "Password123!",
+      role: "user",
+      division: "Business And Partnership",
+    });
+
+    expect(created.role).toBe("user");
+    expect(created.division).toBe("Business And Partnership");
+
+    const promoted = await authMockService.updateUserSystemRole(created.id, "service account");
+    expect(promoted.role).toBe("service account");
+  });
+
+  it("manages unified RBAC Role systemRole (admin/user/service account) and syncs assigned users", async () => {
+    const roles = await authMockService.getRoles();
+    const userRole = roles.find((r) => r.name === "user")!;
+    expect(userRole.systemRole).toBe("user");
+    expect(userRole.assignedAccounts?.some((a) => a.email === "sga.editor@sga-cakrawala.org")).toBe(true);
+
+    await authMockService.updateRoleSystemRole(userRole.id, "admin");
+    const dbAfter = readMockDb();
+    const sgaEditor = dbAfter.users.find((u) => u.email === "sga.editor@sga-cakrawala.org")!;
+    expect(sgaEditor.role).toBe("admin");
+  });
+
+  it("projects X-Services-Access only for approved bindings and approved roles", async () => {
     const db = readMockDb();
     const sgaUser = db.users.find((u) => u.email === "sga.editor@sga-cakrawala.org")!;
-    const access = buildServicesAccessForUser(db, sgaUser.id);
-    expect(access["sga-superapp-profile"]?.mission).toContain("read");
-    expect(access["sga-superapp-profile"]?.mission).not.toContain("delete");
-    expect(access["sga-superapp-cakfest"]).toBeUndefined();
+    const initialAccess = buildServicesAccessForUser(db, sgaUser.id);
+    expect(initialAccess["sga-superapp-profile"]?.mission).toContain("read");
+
+    // Revoke user -> sga-superapp-profile binding via Access Binding
+    const userRole = db.roles.find((r) => r.name === "user")!;
+    const sgaService = db.services.find((s) => s.name === "sga-superapp-profile")!;
+    await authMockService.setAccessBindingStatus({
+      roleId: userRole.id,
+      serviceId: sgaService.id,
+      status: "revoked",
+      note: "Audit revoke test",
+    });
+
+    const afterRevoke = buildServicesAccessForUser(readMockDb(), sgaUser.id);
+    expect(afterRevoke["sga-superapp-profile"]).toBeUndefined();
+
+    // Approve again via Access Binding and verify access returns
+    await authMockService.setAccessBindingStatus({
+      roleId: userRole.id,
+      serviceId: sgaService.id,
+      status: "approved",
+      note: "Re-approved",
+    });
+
+    const afterApprove = buildServicesAccessForUser(readMockDb(), sgaUser.id);
+    expect(afterApprove["sga-superapp-profile"]?.mission).toContain("read");
+  });
+
+  it("prevents Open Redirect and unsafe protocols (SAST/DAST)", () => {
+    expect(sanitizeInternalRedirect("/services/sga-profile/home")).toBe("/services/sga-profile/home");
+    expect(sanitizeInternalRedirect("//evil.com")).toBe("/catalog");
+    expect(sanitizeInternalRedirect("/\\evil.com")).toBe("/catalog");
+    expect(sanitizeInternalRedirect("https://evil.com")).toBe("/catalog");
+    expect(sanitizeInternalRedirect("javascript:alert(1)")).toBe("/catalog");
+
+    expect(safeHttpUrl("https://linkedin.com/in/test")).toBe("https://linkedin.com/in/test");
+    expect(safeHttpUrl("javascript:alert(1)")).toBeNull();
+    expect(safeHttpUrl("data:text/html,<script>")).toBeNull();
   });
 
   it("validates sgaEventSchema rejects end_date before start_date", () => {
@@ -68,7 +169,7 @@ describe("SGA SuperApp CMS Contracts & Mock Business Rules", () => {
 
     const list = await cakfestMockService.getContestants("01950000-0000-7000-9200-000000000002");
     const updated = list.find((c) => c.id === contestantId);
-    expect(updated?.totalScore).toBe(93); // 88 + 5
+    expect(updated?.totalScore).toBe(93);
 
     const logs = await cakfestMockService.getSystemLogs();
     expect(logs.logs[0]?.eventDetail).toContain("Skor juri (+5)");

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-navy: #004354;
   --color-navy-deep: #00313E;
@@ -22,6 +24,13 @@
     color-scheme: light;
   }
 
+  .dark {
+    --color-surface: #081A21;
+    --color-border: #173844;
+    --color-cyan: #0D3A47;
+    color-scheme: dark;
+  }
+
   html {
     scroll-behavior: smooth;
   }
@@ -32,6 +41,11 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  .dark body {
+    color: #E6F4F7;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -48,9 +62,12 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 67, 84, 0.18);
+  background: rgba(0, 67, 84, 0.2);
   border-radius: 9999px;
 }
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(226, 193, 90, 0.28);
+}
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 113, 139, 0.45);
+  background: rgba(0, 113, 139, 0.5);
 }

@@ -1,20 +1,21 @@
 import type { ReactNode } from "react";
-import { Navigate, Outlet, useLocation } from "react-router";
+import { Link, Navigate, Outlet, useLocation } from "react-router";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { useAuth } from "@/app/auth-context";
+import { usePreferences } from "@/app/preferences-context";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button, EmptyState } from "@/components/ui";
-import { Link } from "react-router";
 
 export function RequireAuth() {
   const { user, loading } = useAuth();
+  const { t } = usePreferences();
   const location = useLocation();
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-surface text-navy">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-surface text-navy dark:text-white">
         <Loader2 className="h-8 w-8 animate-spin text-teal" />
-        <p className="text-sm font-medium text-navy/70">Memuat workspace CMS...</p>
+        <p className="text-sm font-medium text-navy/70 dark:text-[#9FC3CC]">{t.common.loading}</p>
       </div>
     );
   }
@@ -62,6 +63,7 @@ export function AccessGate({
   children: ReactNode;
 }) {
   const { isAdmin, hasAccess, canAccessService } = useAuth();
+  const { t } = usePreferences();
 
   const allowed = adminOnly
     ? isAdmin
@@ -73,11 +75,11 @@ export function AccessGate({
     return (
       <EmptyState
         icon={<ShieldAlert className="h-6 w-6 text-danger" />}
-        title="Akses Ditolak (403 Forbidden)"
-        hint="Akun Anda tidak memiliki izin ABAC/role untuk membuka modul ini. Gunakan menu Profil di pojok kanan atas untuk mencoba persona lain."
+        title={t.common.forbiddenTitle}
+        hint={t.common.forbiddenHint}
         action={
           <Link to="/catalog">
-            <Button variant="primary">Kembali ke Service Catalog</Button>
+            <Button variant="primary">{t.common.backToCatalog}</Button>
           </Link>
         }
       />

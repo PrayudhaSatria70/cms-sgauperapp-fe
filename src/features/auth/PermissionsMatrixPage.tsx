@@ -142,8 +142,8 @@ export function PermissionsMatrixPage() {
 
       {/* Matrix Table */}
       <Card className="p-0 overflow-hidden">
-        <div className="flex items-center justify-between border-b border-border bg-surface/60 px-5 py-3.5">
-          <div className="flex items-center gap-2 font-display text-sm font-bold text-navy">
+        <div className="flex items-center justify-between border-b border-border bg-surface/60 px-5 py-3.5 dark:bg-[#091A21]">
+          <div className="flex items-center gap-2 font-display text-sm font-bold text-navy dark:text-white">
             <Shield className="h-4 w-4 text-teal" />
             Permission Matrix
           </div>
@@ -153,7 +153,7 @@ export function PermissionsMatrixPage() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b border-border bg-surface/40 text-xs font-bold uppercase tracking-wider text-navy/60">
+              <tr className="border-b border-border bg-surface/40 text-xs font-bold uppercase tracking-wider text-navy/60 dark:bg-[#091A21]/70 dark:text-[#9FC3CC]">
                 <th className="px-5 py-3 text-left">Resource</th>
                 {(actionsQuery.data ?? []).map((act) => (
                   <th key={act.id} className="px-4 py-3 text-center">
@@ -165,10 +165,10 @@ export function PermissionsMatrixPage() {
             </thead>
             <tbody className="divide-y divide-border/70">
               {filteredResources.map((res) => (
-                <tr key={res.id} className="hover:bg-surface/40">
+                <tr key={res.id} className="hover:bg-surface/40 dark:hover:bg-white/5">
                   <td className="px-5 py-3">
-                    <div className="font-semibold text-navy">{res.name}</div>
-                    {res.description ? <div className="text-xs text-navy/50">{res.description}</div> : null}
+                    <div className="font-semibold text-navy dark:text-white">{res.name}</div>
+                    {res.description ? <div className="text-xs text-navy/50 dark:text-[#9FC3CC]">{res.description}</div> : null}
                   </td>
                   {(actionsQuery.data ?? []).map((act) => {
                     const checked = permLookup.has(`${activeRoleId}:${activeServiceId}:${res.id}:${act.id}`);

@@ -25,8 +25,10 @@ Frontend Content Management System (CMS) terpadu untuk ekosistem **Cakrawala SGA
 CMS mengonsolidasikan **4 layanan backend** dari `sga-superapp`:
 
 1. **Auth & RBAC (`/services/superapp-auth/*`, khusus `role === "admin"`)**
-   - Manajemen akun (`Accounts`): daftar user, create, edit (`PUT`), ban/unban, hapus, dan assign/remove `user_role`.
-   - Manajemen `Roles` serta `Registry & Permissions Matrix` (`Service × Resource × Action × Role`) yang menghitung peta `X-Services-Access`.
+   - Manajemen akun (`Accounts`): daftar user, create, edit (`PUT`), ban/unban, hapus, assign/remove `user_role`, **System Role** (`admin`, `user`, `service account`), dan **Division** (`Executive Board` s/d `Student Advocacy And Welfare`).
+   - **`Access Binding`** (`/services/superapp-auth/access-binding`): daftar layanan dengan kontrol status lifecycle binding Role ↔ Service (`Approve`, `Pending`, `Rejected`, `Revoke`) di registry internal `auth`.
+   - **`Roles`** (`/services/superapp-auth/roles`): tabel terpadu berisi **Account**, **System Role (`admin` / `user` / `service account`)**, **Deskripsi**, **Status**, dan **Action**.
+   - **`Registry & Permissions`**: manajemen `services`, `resources`, `actions`, dan matriks izin `read/create/update/delete`.
 2. **SGA Profile (`/services/sga-profile/*`, ABAC `sga-superapp-profile`, payload `snake_case`)**
    - `Missions` (dengan `display_order`), `Divisions`, `Roles` (dengan `hierarchy_level`), `Members` (filter divisi/jabatan + upload foto WebP), dan `Events` (validasi tanggal + upload logo WebP).
 3. **UKM Profile (`/services/ukm-profile/*`, ABAC `sga-superapp-ukm-profile`, payload `camelCase`)**
@@ -113,7 +115,8 @@ Semua akun demo memakai password: **`Password123!`**
 | **Super Admin** | `admin@sga-cakrawala.org` | `admin` | Penuh (Auth & RBAC + SGA Profile + UKM Profile + Cakfest) |
 | **Editor SGA** | `sga.editor@sga-cakrawala.org` | `user` | SGA Profile (`read`, `create`, `update`) |
 | **Koordinator UKM** | `ukm.coord@sga-cakrawala.org` | `user` | UKM Profile (`read`, `create`, `update`, `delete`) |
-| **Panitia Cakfest** | `cakfest@sga-cakrawala.org` | `user` | Cakfest (`read`, `create`, `update` + `system_log:read`) |
+| **Panitia Cakfest** | `panitia.cakfest@sga-cakrawala.org` | `user` | Cakfest (`read`, `create`, `update` + `system_log:read`) |
+| **Service Accounts (9 akun)** | `authserviceadmin@sga-cakrawala.org`, `cakfest@sga-cakrawala.org`, `sgaprofile@gmail.com`, `media@cakrawala.com`, `pr@cakrawala.com`, `icd@cakrawala.com`, `bnp@cakrawala.com`, `advo@cakrawala.com`, `ukm@cakrawala.com` | `service account` | Akses penuh lintas layanan |
 
 Anda juga dapat berpindah akun secara instan melalui **Menu Profil (pojok kanan atas) → Uji Persona / ABAC (Mock)** atau mereset seluruh data simulasi lewat **Reset Mock Database**.
 

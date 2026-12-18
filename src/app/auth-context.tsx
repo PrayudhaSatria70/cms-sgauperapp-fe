@@ -71,12 +71,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const user = session?.user ?? null;
-  const isAdmin = user?.role === "admin";
+  const isAdmin = user?.role === "admin" || user?.role === "service account";
 
   const hasAccess = useCallback(
     (abacServiceKey: string | null, resource?: string, action = "read"): boolean => {
       if (!user || !session) return false;
-      if (abacServiceKey === null) return user.role === "admin";
+      if (abacServiceKey === null) return user.role === "admin" || user.role === "service account";
       if (!resource) return true;
       const servicePerms = session.session.servicesAccess?.[abacServiceKey];
       const actions = servicePerms?.[resource];
@@ -88,7 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const canAccessService = useCallback(
     (abacServiceKey: string | null): boolean => {
       if (!user || !session) return false;
-      if (abacServiceKey === null) return user.role === "admin";
+      if (abacServiceKey === null) return user.role === "admin" || user.role === "service account";
       const servicePerms = session.session.servicesAccess?.[abacServiceKey];
       return Boolean(servicePerms && Object.keys(servicePerms).length > 0);
     },

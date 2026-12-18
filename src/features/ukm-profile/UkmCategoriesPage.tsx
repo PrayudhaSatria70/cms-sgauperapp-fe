@@ -69,7 +69,7 @@ export function UkmCategoriesPage() {
   });
 
   const columns: Column<UkmCategory & { profileCount: number }>[] = [
-    { key: "name", header: "Nama Kategori", render: (r) => <span className="font-semibold text-navy">{r.name}</span> },
+    { key: "name", header: "Nama Kategori", render: (r) => <span className="font-semibold text-navy dark:text-white">{r.name}</span> },
     { key: "count", header: "Jumlah UKM", render: (r) => <Badge tone="info">{r.profileCount} UKM</Badge> },
   ];
 

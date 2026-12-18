@@ -65,19 +65,19 @@ export function ImageUploadField({
       />
 
       {value ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface/60 p-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface/60 p-3 sm:flex-row sm:items-center dark:bg-[#081A21]">
           <img
             src={value}
             alt={label}
-            className="h-20 w-24 shrink-0 rounded-lg border border-border bg-white object-cover"
+            className="h-20 w-24 shrink-0 rounded-lg border border-border bg-white object-cover dark:bg-[#0D232B]"
           />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-success">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Siap disimpan (WebP)
-              {meta ? <span className="text-navy/55 font-normal">· {meta.sizeKB} KB</span> : null}
+              {meta ? <span className="font-normal text-navy/55 dark:text-[#9FC3CC]">· {meta.sizeKB} KB</span> : null}
             </div>
-            <p className="mt-1 truncate text-[11px] text-navy/55">Folder R2 target: {folder}</p>
+            <p className="mt-1 truncate text-[11px] text-navy/55 dark:text-[#9FC3CC]">Folder R2 target: {folder}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               <Button variant="secondary" size="sm" onClick={() => inputRef.current?.click()} disabled={processing}>
                 Ganti Gambar
@@ -103,22 +103,22 @@ export function ImageUploadField({
           onClick={() => inputRef.current?.click()}
           disabled={processing}
           className={cn(
-            "flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-surface/50 px-4 py-6 text-center transition hover:border-teal hover:bg-cyan/25 cursor-pointer",
+            "flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-surface/50 px-4 py-6 text-center transition hover:border-teal hover:bg-cyan/25 dark:bg-[#081A21]/80 cursor-pointer",
             processing && "opacity-60",
           )}
         >
           {processing ? (
             <Loader2 className="h-6 w-6 animate-spin text-teal" />
           ) : (
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-teal shadow-xs border border-border">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-white text-teal shadow-xs dark:bg-[#0D232B] dark:text-[#7CD7E8]">
               <ImagePlus className="h-5 w-5" />
             </div>
           )}
           <div>
-            <p className="text-sm font-semibold text-navy">
+            <p className="text-sm font-semibold text-navy dark:text-white">
               {processing ? "Mengonversi ke WebP..." : "Pilih atau unggah gambar"}
             </p>
-            <p className="mt-0.5 text-xs text-navy/55">{helperText}</p>
+            <p className="mt-0.5 text-xs text-navy/55 dark:text-[#9FC3CC]">{helperText}</p>
           </div>
         </button>
       )}

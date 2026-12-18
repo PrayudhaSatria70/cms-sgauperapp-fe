@@ -71,9 +71,9 @@ export function SgaDivisionsPage() {
   });
 
   const columns: Column<SgaDivision & { memberCount: number }>[] = [
-    { key: "name", header: "Nama Divisi", render: (r) => <span className="font-semibold text-navy">{r.name}</span> },
+    { key: "name", header: "Nama Divisi", render: (r) => <span className="font-semibold text-navy dark:text-white">{r.name}</span> },
     { key: "members", header: "Anggota", render: (r) => <Badge tone="info">{r.memberCount} anggota</Badge> },
-    { key: "updated", header: "Diperbarui", render: (r) => <span className="text-xs text-navy/55">{formatDate(r.updated_at)}</span> },
+    { key: "updated", header: "Diperbarui", render: (r) => <span className="text-xs text-navy/55 dark:text-[#9FC3CC]">{formatDate(r.updated_at)}</span> },
   ];
 
   return (

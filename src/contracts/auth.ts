@@ -1,11 +1,30 @@
 import { z } from "zod";
 import type { ServicesAccessMap } from "./common";
 
+export const SYSTEM_ROLES = ["admin", "user", "service account"] as const;
+export type SystemRole = (typeof SYSTEM_ROLES)[number];
+
+export const SGA_ACCOUNT_DIVISIONS = [
+  "Executive Board",
+  "Media And Information",
+  "Research And Technology",
+  "Public And Community Relations",
+  "UKM Development",
+  "Business And Partnership",
+  "Intellectual And Career Development",
+  "Student Advocacy And Welfare",
+] as const;
+export type SgaAccountDivision = (typeof SGA_ACCOUNT_DIVISIONS)[number];
+
+export const ACCESS_STATUS = ["approved", "pending", "rejected", "revoked"] as const;
+export type AccessStatus = (typeof ACCESS_STATUS)[number];
+
 export interface AuthUser {
   id: string;
   name: string;
   email: string;
-  role: string; // e.g., "admin" | "user"
+  role: SystemRole; // Disamakan: admin | user | service account
+  division: SgaAccountDivision;
   banned: boolean;
   banReason?: string | null;
   banExpires?: string | null;
@@ -63,8 +82,11 @@ export interface ActionEntity {
 export interface RoleEntity {
   id: string;
   name: string;
+  systemRole: SystemRole;
   description: string | null;
+  status: AccessStatus;
   createdAt: string;
+  assignedAccounts?: Array<{ id: string; name: string; email: string }>;
 }
 
 export interface RolePermissionEntity {
@@ -89,6 +111,22 @@ export interface UserRoleEntity {
   createdAt: string;
 }
 
+/**
+ * Access Binding (Role <-> Service lifecycle status)
+ * Kontrol status: approved | pending | rejected | revoked
+ */
+export interface AccessBindingEntity {
+  id: string;
+  roleId: string;
+  serviceId: string;
+  status: AccessStatus;
+  note: string | null;
+  updatedBy: string | null;
+  updatedAt: string;
+  roleName?: string;
+  serviceName?: string;
+}
+
 export const signInFormSchema = z.object({
   email: z.string().email("Format email tidak valid"),
   password: z.string().min(1, "Password wajib diisi"),
@@ -98,13 +136,15 @@ export const createAccountSchema = z.object({
   name: z.string().min(1, "Nama lengkap wajib diisi"),
   email: z.string().email("Email tidak valid"),
   password: z.string().min(8, "Password minimal 8 karakter"),
-  role: z.enum(["user", "admin"]).default("user"),
+  role: z.enum(SYSTEM_ROLES).default("user"),
+  division: z.enum(SGA_ACCOUNT_DIVISIONS),
 });
 
 export const updateAccountSchema = z.object({
   name: z.string().min(1, "Nama lengkap wajib diisi"),
   email: z.string().email("Email tidak valid"),
-  role: z.enum(["user", "admin"]).optional(),
+  role: z.enum(SYSTEM_ROLES),
+  division: z.enum(SGA_ACCOUNT_DIVISIONS),
 });
 
 export const banAccountSchema = z.object({
@@ -114,7 +154,9 @@ export const banAccountSchema = z.object({
 
 export const createRoleSchema = z.object({
   name: z.string().min(1, "Nama role wajib diisi"),
+  systemRole: z.enum(SYSTEM_ROLES).default("user"),
   description: z.string().optional(),
+  status: z.enum(ACCESS_STATUS).default("approved"),
 });
 
 export const createServiceSchema = z.object({

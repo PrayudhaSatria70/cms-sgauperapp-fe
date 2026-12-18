@@ -1,5 +1,7 @@
 import { ApiClientError, newId } from "@/contracts/common";
 import type {
+  AccessBindingEntity,
+  AccessStatus,
   ActionEntity,
   AuthPaginationInfo,
   AuthUser,
@@ -8,6 +10,8 @@ import type {
   RolePermissionEntity,
   ServiceEntity,
   SessionData,
+  SgaAccountDivision,
+  SystemRole,
   UserRoleEntity,
 } from "@/contracts/auth";
 import { buildServicesAccessForUser, paginateArray, readMockDb, updateMockDb } from "./mock-db";
@@ -100,14 +104,26 @@ export const authMockService = {
   },
 
   // --- Accounts ---
-  async getUsers(page = 1, limit = 10, search?: string): Promise<{ users: AuthUser[]; pagination: AuthPaginationInfo }> {
+  async getUsers(
+    page = 1,
+    limit = 10,
+    search?: string,
+    filters?: { division?: string; role?: string },
+  ): Promise<{ users: AuthUser[]; pagination: AuthPaginationInfo }> {
     await delay();
     const db = readMockDb();
     const filtered = db.users
       .filter((u) => {
+        if (filters?.division && u.division !== filters.division) return false;
+        if (filters?.role && u.role !== filters.role) return false;
         if (!search) return true;
         const q = search.toLowerCase();
-        return u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
+        return (
+          u.name.toLowerCase().includes(q) ||
+          u.email.toLowerCase().includes(q) ||
+          u.role.toLowerCase().includes(q) ||
+          u.division.toLowerCase().includes(q)
+        );
       })
       .map(sanitizeUser);
     const paged = paginateArray(filtered, page, limit);
@@ -122,7 +138,13 @@ export const authMockService = {
     };
   },
 
-  async createUser(input: { name: string; email: string; password: string; role?: string }): Promise<AuthUser> {
+  async createUser(input: {
+    name: string;
+    email: string;
+    password: string;
+    role: SystemRole;
+    division: SgaAccountDivision;
+  }): Promise<AuthUser> {
     await delay();
     return updateMockDb((db) => {
       if (db.users.some((u) => u.email.toLowerCase() === input.email.toLowerCase())) {
@@ -134,24 +156,63 @@ export const authMockService = {
         name: input.name,
         email: input.email,
         password: input.password,
-        role: input.role || "user",
+        role: input.role,
+        division: input.division,
         banned: false,
         createdAt: now,
         updatedAt: now,
       };
       db.users.unshift(user);
+      const matchedRole = db.roles.find((r) => r.systemRole === input.role);
+      if (matchedRole) {
+        db.userRoles.push({ userId: user.id, roleId: matchedRole.id, createdAt: now });
+      }
       return sanitizeUser(user);
     });
   },
 
-  async updateUser(userId: string, input: { name: string; email: string; role?: string }): Promise<AuthUser> {
+  async updateUser(
+    userId: string,
+    input: {
+      name: string;
+      email: string;
+      role: SystemRole;
+      division: SgaAccountDivision;
+    },
+  ): Promise<AuthUser> {
     await delay();
     return updateMockDb((db) => {
       const user = db.users.find((u) => u.id === userId);
       if (!user) throw new ApiClientError(404, "User tidak ditemukan");
+      if (db.currentUserId === userId && input.role !== "admin") {
+        throw new ApiClientError(400, "Tidak dapat menurunkan system role akun yang sedang login");
+      }
+      const prevRole = user.role;
       user.name = input.name;
       user.email = input.email;
-      if (input.role) user.role = input.role;
+      user.role = input.role;
+      user.division = input.division;
+      user.updatedAt = new Date().toISOString();
+      if (prevRole !== input.role) {
+        const matchedRole = db.roles.find((r) => r.systemRole === input.role);
+        if (matchedRole) {
+          db.userRoles = db.userRoles.filter((ur) => ur.userId !== userId);
+          db.userRoles.push({ userId, roleId: matchedRole.id, createdAt: new Date().toISOString() });
+        }
+      }
+      return sanitizeUser(user);
+    });
+  },
+
+  async updateUserSystemRole(userId: string, role: SystemRole): Promise<AuthUser> {
+    await delay();
+    return updateMockDb((db) => {
+      const user = db.users.find((u) => u.id === userId);
+      if (!user) throw new ApiClientError(404, "User tidak ditemukan");
+      if (db.currentUserId === userId && role !== "admin") {
+        throw new ApiClientError(400, "Tidak dapat menurunkan system role akun yang sedang login");
+      }
+      user.role = role;
       user.updatedAt = new Date().toISOString();
       return sanitizeUser(user);
     });
@@ -232,10 +293,25 @@ export const authMockService = {
   // --- Roles ---
   async getRoles(): Promise<RoleEntity[]> {
     await delay();
-    return [...readMockDb().roles];
+    const db = readMockDb();
+    return db.roles.map((r) => {
+      const assignedIds = db.userRoles.filter((ur) => ur.roleId === r.id).map((ur) => ur.userId);
+      const assignedAccounts = db.users
+        .filter((u) => assignedIds.includes(u.id))
+        .map((u) => ({ id: u.id, name: u.name, email: u.email }));
+      return {
+        ...r,
+        assignedAccounts,
+      };
+    });
   },
 
-  async createRole(input: { name: string; description?: string }): Promise<RoleEntity> {
+  async createRole(input: {
+    name: string;
+    systemRole?: SystemRole;
+    description?: string;
+    status?: AccessStatus;
+  }): Promise<RoleEntity> {
     await delay();
     return updateMockDb((db) => {
       if (db.roles.some((r) => r.name.toLowerCase() === input.name.toLowerCase())) {
@@ -244,7 +320,9 @@ export const authMockService = {
       const role: RoleEntity = {
         id: newId(),
         name: input.name,
+        systemRole: input.systemRole || "user",
         description: input.description || null,
+        status: input.status || "approved",
         createdAt: new Date().toISOString(),
       };
       db.roles.push(role);
@@ -252,13 +330,64 @@ export const authMockService = {
     });
   },
 
-  async updateRole(id: string, input: { name: string; description?: string }): Promise<RoleEntity> {
+  async updateRole(
+    id: string,
+    input: { name: string; systemRole?: SystemRole; description?: string; status?: AccessStatus },
+  ): Promise<RoleEntity> {
     await delay();
     return updateMockDb((db) => {
       const role = db.roles.find((r) => r.id === id);
       if (!role) throw new ApiClientError(404, "Role tidak ditemukan");
+      if (input.systemRole && input.systemRole !== role.systemRole) {
+        const currentAssigned = db.userRoles.some(
+          (ur) => ur.roleId === id && ur.userId === db.currentUserId,
+        );
+        if (currentAssigned && input.systemRole !== "admin") {
+          throw new ApiClientError(400, "Tidak dapat menurunkan system role akun yang sedang login");
+        }
+        role.systemRole = input.systemRole;
+        for (const ur of db.userRoles) {
+          if (ur.roleId === id) {
+            const u = db.users.find((usr) => usr.id === ur.userId);
+            if (u) u.role = input.systemRole;
+          }
+        }
+      }
       role.name = input.name;
       role.description = input.description || null;
+      if (input.status) role.status = input.status;
+      return role;
+    });
+  },
+
+  async updateRoleSystemRole(id: string, systemRole: SystemRole): Promise<RoleEntity> {
+    await delay();
+    return updateMockDb((db) => {
+      const role = db.roles.find((r) => r.id === id);
+      if (!role) throw new ApiClientError(404, "Role tidak ditemukan");
+      const currentAssigned = db.userRoles.some(
+        (ur) => ur.roleId === id && ur.userId === db.currentUserId,
+      );
+      if (currentAssigned && systemRole !== "admin") {
+        throw new ApiClientError(400, "Tidak dapat menurunkan system role akun yang sedang login");
+      }
+      role.systemRole = systemRole;
+      for (const ur of db.userRoles) {
+        if (ur.roleId === id) {
+          const u = db.users.find((usr) => usr.id === ur.userId);
+          if (u) u.role = systemRole;
+        }
+      }
+      return role;
+    });
+  },
+
+  async updateRoleStatus(id: string, status: AccessStatus): Promise<RoleEntity> {
+    await delay();
+    return updateMockDb((db) => {
+      const role = db.roles.find((r) => r.id === id);
+      if (!role) throw new ApiClientError(404, "Role tidak ditemukan");
+      role.status = status;
       return role;
     });
   },
@@ -269,6 +398,58 @@ export const authMockService = {
       db.roles = db.roles.filter((r) => r.id !== id);
       db.userRoles = db.userRoles.filter((ur) => ur.roleId !== id);
       db.rolePermissions = db.rolePermissions.filter((rp) => rp.roleId !== id);
+      db.accessBindings = db.accessBindings.filter((ab) => ab.roleId !== id);
+    });
+  },
+
+  // --- Access Bindings (Role <-> Service: approved | pending | rejected | revoked) ---
+  async getAccessBindings(roleId?: string): Promise<AccessBindingEntity[]> {
+    await delay();
+    const db = readMockDb();
+    return db.accessBindings
+      .filter((b) => (!roleId ? true : b.roleId === roleId))
+      .map((b) => ({
+        ...b,
+        roleName: db.roles.find((r) => r.id === b.roleId)?.name,
+        serviceName: db.services.find((s) => s.id === b.serviceId)?.name,
+      }));
+  },
+
+  async setAccessBindingStatus(input: {
+    roleId: string;
+    serviceId: string;
+    status: AccessStatus;
+    note?: string;
+  }): Promise<AccessBindingEntity> {
+    await delay();
+    return updateMockDb((db) => {
+      const reviewer = db.users.find((u) => u.id === db.currentUserId)?.name || "Admin";
+      const now = new Date().toISOString();
+      let binding = db.accessBindings.find(
+        (b) => b.roleId === input.roleId && b.serviceId === input.serviceId,
+      );
+      if (!binding) {
+        binding = {
+          id: newId(),
+          roleId: input.roleId,
+          serviceId: input.serviceId,
+          status: input.status,
+          note: input.note || null,
+          updatedBy: reviewer,
+          updatedAt: now,
+        };
+        db.accessBindings.unshift(binding);
+      } else {
+        binding.status = input.status;
+        if (input.note !== undefined) binding.note = input.note || null;
+        binding.updatedBy = reviewer;
+        binding.updatedAt = now;
+      }
+
+      const roleName = db.roles.find((r) => r.id === input.roleId)?.name || "Role";
+      const serviceName = db.services.find((s) => s.id === input.serviceId)?.name || "Service";
+
+      return { ...binding, roleName, serviceName };
     });
   },
 

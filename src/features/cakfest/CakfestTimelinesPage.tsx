@@ -75,8 +75,8 @@ export function CakfestTimelinesPage() {
       header: "Agenda",
       render: (r) => (
         <div>
-          <div className="font-semibold text-navy">{r.title}</div>
-          <div className="text-xs text-navy/60 line-clamp-1">{r.description}</div>
+          <div className="font-semibold text-navy dark:text-white">{r.title}</div>
+          <div className="line-clamp-1 text-xs text-navy/60 dark:text-[#9FC3CC]">{r.description}</div>
         </div>
       ),
     },
@@ -84,12 +84,12 @@ export function CakfestTimelinesPage() {
       key: "schedule",
       header: "Waktu",
       render: (r) => (
-        <div className="text-xs text-navy/75">
+        <div className="text-xs text-navy/75 dark:text-[#CBE3EA]">
           <div className="flex items-center gap-1">
             <CalendarDays className="h-3.5 w-3.5 text-teal" />
             {formatDateTime(r.startDate)}
           </div>
-          <div className="text-navy/50">s/d {formatDateTime(r.endDate)}</div>
+          <div className="text-navy/50 dark:text-[#84AAB5]">s/d {formatDateTime(r.endDate)}</div>
         </div>
       ),
     },
@@ -97,7 +97,7 @@ export function CakfestTimelinesPage() {
       key: "location",
       header: "Lokasi",
       render: (r) => (
-        <span className="inline-flex items-center gap-1 text-xs text-navy/75">
+        <span className="inline-flex items-center gap-1 text-xs text-navy/75 dark:text-[#CBE3EA]">
           <MapPin className="h-3.5 w-3.5 text-teal" />
           {r.location}
         </span>

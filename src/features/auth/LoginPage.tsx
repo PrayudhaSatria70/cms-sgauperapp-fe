@@ -7,6 +7,7 @@ import { signInFormSchema } from "@/contracts/auth";
 import { useAuth } from "@/app/auth-context";
 import { Badge, Button, FieldError, Input, Label, useToast } from "@/components/ui";
 import { SgaLogo } from "@/components/brand/SgaLogo";
+import { sanitizeInternalRedirect } from "@/utils/url";
 import type { z } from "zod";
 
 type LoginValues = z.infer<typeof signInFormSchema>;
@@ -15,7 +16,7 @@ const DEMO_PRESETS = [
   { label: "Super Admin", email: "admin@sga-cakrawala.org", password: "Password123!", tag: "Full Access" },
   { label: "Editor SGA", email: "sga.editor@sga-cakrawala.org", password: "Password123!", tag: "SGA Profile" },
   { label: "Koordinator UKM", email: "ukm.coord@sga-cakrawala.org", password: "Password123!", tag: "UKM Profile" },
-  { label: "Panitia Cakfest", email: "cakfest@sga-cakrawala.org", password: "Password123!", tag: "Cakfest" },
+  { label: "Panitia Cakfest", email: "panitia.cakfest@sga-cakrawala.org", password: "Password123!", tag: "Cakfest" },
 ];
 
 export function LoginPage() {
@@ -34,8 +35,8 @@ export function LoginPage() {
   } = useForm<LoginValues>({
     resolver: zodResolver(signInFormSchema),
     defaultValues: {
-      email: "admin@sga-cakrawala.org",
-      password: "Password123!",
+      email: "",
+      password: "",
     },
   });
 
@@ -44,15 +45,15 @@ export function LoginPage() {
     try {
       const res = await signIn(values.email, values.password);
       toast.success(`Selamat datang, ${res.user.name}`);
-      const redirect = searchParams.get("redirect");
-      navigate(redirect && redirect.startsWith("/") ? redirect : "/catalog", { replace: true });
+      const safeTarget = sanitizeInternalRedirect(searchParams.get("redirect"), "/catalog");
+      navigate(safeTarget, { replace: true });
     } catch (err) {
       setServerError(err instanceof Error ? err.message : "Gagal masuk ke CMS.");
     }
   };
 
   return (
-    <div className="grid min-h-screen bg-white lg:grid-cols-[46%_54%]">
+    <div className="grid min-h-screen bg-white dark:bg-[#081A21] lg:grid-cols-[46%_54%]">
       {/* Left Hero Column (Sync-Cakrawala Navy/Teal Gradient) */}
       <div className="relative hidden overflow-hidden bg-gradient-to-br from-navy-deep via-navy to-teal p-10 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-cyan/15 blur-3xl" />
@@ -95,13 +96,15 @@ export function LoginPage() {
             <SgaLogo variant="full" className="h-11 w-auto" />
           </div>
 
-          <h2 className="font-display text-2xl font-bold tracking-tight text-navy">Masuk ke Dashboard CMS</h2>
-          <p className="mt-1.5 text-sm text-navy/60">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-navy dark:text-white">
+            Masuk ke Dashboard CMS
+          </h2>
+          <p className="mt-1.5 text-sm text-navy/60 dark:text-[#9FC3CC]">
             Gunakan kredensial institusi Anda atau pilih akun demo untuk mencoba alur lintas role.
           </p>
 
           {serverError ? (
-            <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+            <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300">
               {serverError}
             </div>
           ) : null}
@@ -112,7 +115,7 @@ export function LoginPage() {
                 Email
               </Label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-navy/40" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-navy/40 dark:text-white/40" />
                 <Input
                   id="email"
                   type="email"
@@ -129,7 +132,7 @@ export function LoginPage() {
                 Password
               </Label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-navy/40" />
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-navy/40 dark:text-white/40" />
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
@@ -141,7 +144,7 @@ export function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label="Toggle password visibility"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-navy/45 hover:text-navy cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-navy/45 hover:text-navy dark:text-white/55 dark:hover:text-white cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -155,9 +158,9 @@ export function LoginPage() {
           </form>
 
           {/* Quick Demo Accounts */}
-          <div className="mt-8 rounded-2xl border border-border bg-surface/80 p-4">
-            <div className="mb-2.5 text-xs font-bold uppercase tracking-wider text-navy/60">
-              Akun Demo Tersedia (Password: Password123!)
+          <div className="mt-8 rounded-2xl border border-border bg-surface/80 p-4 dark:bg-[#0D232B]">
+            <div className="mb-2.5 text-xs font-bold uppercase tracking-wider text-navy/60 dark:text-[#9FC3CC]">
+              Akun Demo Tersedia (Klik untuk isi otomatis)
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {DEMO_PRESETS.map((preset) => (
@@ -168,10 +171,10 @@ export function LoginPage() {
                     setValue("email", preset.email);
                     setValue("password", preset.password);
                   }}
-                  className="flex flex-col rounded-xl border border-border bg-white px-3 py-2 text-left transition hover:border-teal hover:bg-cyan/25 cursor-pointer"
+                  className="flex flex-col rounded-xl border border-border bg-white px-3 py-2 text-left transition hover:border-teal hover:bg-cyan/25 dark:bg-[#081A21] dark:hover:bg-[#0D3A47] cursor-pointer"
                 >
-                  <span className="text-xs font-bold text-navy">{preset.label}</span>
-                  <span className="text-[11px] font-medium text-teal">{preset.tag}</span>
+                  <span className="text-xs font-bold text-navy dark:text-white">{preset.label}</span>
+                  <span className="text-[11px] font-medium text-teal dark:text-[#7CD7E8]">{preset.tag}</span>
                 </button>
               ))}
             </div>

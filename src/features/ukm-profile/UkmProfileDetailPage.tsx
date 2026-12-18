@@ -217,7 +217,7 @@ export function UkmProfileDetailPage() {
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex flex-wrap gap-2 rounded-2xl border border-border bg-white p-1.5">
+      <div className="flex flex-wrap gap-2 rounded-2xl border border-border bg-white p-1.5 dark:bg-[#0D232B]">
         {tabs.map((t) => {
           const Icon = t.icon;
           const active = tab === t.key;
@@ -228,12 +228,14 @@ export function UkmProfileDetailPage() {
               onClick={() => setTab(t.key)}
               className={cn(
                 "inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer",
-                active ? "bg-navy text-white shadow-xs" : "text-navy/65 hover:bg-surface hover:text-navy",
+                active
+                  ? "bg-navy text-white shadow-xs"
+                  : "text-navy/65 hover:bg-surface hover:text-navy dark:text-[#9FC3CC] dark:hover:bg-white/10 dark:hover:text-white",
               )}
             >
               <Icon className="h-3.5 w-3.5" />
               <span>{t.label}</span>
-              <span className={cn("rounded-full px-1.5 py-0.5 text-[10px]", active ? "bg-white/20" : "bg-surface")}>
+              <span className={cn("rounded-full px-1.5 py-0.5 text-[10px]", active ? "bg-white/20" : "bg-surface dark:bg-[#081A21]")}>
                 {t.count}
               </span>
             </button>
@@ -248,7 +250,7 @@ export function UkmProfileDetailPage() {
             <Card key={m.id} className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <Badge tone="info">#{m.displayOrder}</Badge>
-                <p className="text-sm font-medium text-navy">{m.content}</p>
+                <p className="text-sm font-medium text-navy dark:text-white">{m.content}</p>
               </div>
               <Button
                 variant="ghost"
@@ -267,12 +269,12 @@ export function UkmProfileDetailPage() {
             <Card key={p.id} className="flex flex-col justify-between gap-3">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-base font-bold text-navy">{p.title}</h3>
+                  <h3 className="font-display text-base font-bold text-navy dark:text-white">{p.title}</h3>
                   <Badge tone="info">{p.period}</Badge>
                 </div>
-                <p className="mt-1 text-xs font-semibold text-teal">{p.name}</p>
-                <p className="mt-2 text-xs text-navy/70">{p.description}</p>
-                {p.note ? <p className="mt-2 text-[11px] italic text-navy/55">Catatan: {p.note}</p> : null}
+                <p className="mt-1 text-xs font-semibold text-teal dark:text-[#7CD7E8]">{p.name}</p>
+                <p className="mt-2 text-xs text-navy/70 dark:text-[#CBE3EA]">{p.description}</p>
+                {p.note ? <p className="mt-2 text-[11px] italic text-navy/55 dark:text-[#84AAB5]">Catatan: {p.note}</p> : null}
               </div>
               <div className="flex justify-end border-t border-border pt-2.5">
                 <Button
@@ -295,9 +297,9 @@ export function UkmProfileDetailPage() {
           {(managementsQuery.data ?? []).map((mg) => (
             <Card key={mg.id} className="flex items-center justify-between gap-3">
               <div>
-                <div className="font-bold text-navy">{mg.name}</div>
-                <div className="text-xs font-semibold text-teal">{mg.position}</div>
-                <div className="text-xs text-navy/55">{mg.division}</div>
+                <div className="font-bold text-navy dark:text-white">{mg.name}</div>
+                <div className="text-xs font-semibold text-teal dark:text-[#7CD7E8]">{mg.position}</div>
+                <div className="text-xs text-navy/55 dark:text-[#9FC3CC]">{mg.division}</div>
               </div>
               <Button
                 variant="ghost"
@@ -319,10 +321,10 @@ export function UkmProfileDetailPage() {
               ) : null}
               <div className="p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display text-base font-bold text-navy">{act.title}</h3>
+                  <h3 className="font-display text-base font-bold text-navy dark:text-white">{act.title}</h3>
                   <Badge tone="neutral">{formatDate(act.activityDate)}</Badge>
                 </div>
-                <p className="text-xs text-navy/70">{act.description}</p>
+                <p className="text-xs text-navy/70 dark:text-[#CBE3EA]">{act.description}</p>
                 <div className="flex justify-end pt-2">
                   <Button
                     variant="ghost"

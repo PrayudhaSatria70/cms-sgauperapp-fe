@@ -114,10 +114,10 @@ export function CakfestCompetitionsPage() {
             <img src={r.coverUrl} alt={r.title} className="h-11 w-16 rounded-xl object-cover border border-border" />
           ) : null}
           <div>
-            <Link to={`/services/cakfest/competitions/${r.id}`} className="font-bold text-navy hover:text-teal">
+            <Link to={`/services/cakfest/competitions/${r.id}`} className="font-bold text-navy hover:text-teal dark:text-white dark:hover:text-[#7CD7E8]">
               {r.title}
             </Link>
-            <div className="text-xs text-navy/60">{r.category?.name ?? "—"}</div>
+            <div className="text-xs text-navy/60 dark:text-[#9FC3CC]">{r.category?.name ?? "—"}</div>
           </div>
         </div>
       ),
@@ -134,13 +134,13 @@ export function CakfestCompetitionsPage() {
     {
       key: "prize",
       header: "Total Hadiah",
-      render: (r) => <span className="font-semibold text-navy">{formatCurrencyIDR(r.totalPrize)}</span>,
+      render: (r) => <span className="font-semibold text-navy dark:text-white">{formatCurrencyIDR(r.totalPrize)}</span>,
     },
     {
       key: "quota",
       header: "Kuota",
       render: (r) => (
-        <span className="text-xs font-semibold text-navy/75">
+        <span className="text-xs font-semibold text-navy/75 dark:text-[#CBE3EA]">
           {r.currentQuota ?? 0} / {r.maxQuota ?? "∞"}
         </span>
       ),
@@ -280,9 +280,9 @@ export function CakfestCompetitionsPage() {
             <div>
               <Label required>Model Penilaian (scoringType)</Label>
               {editing ? (
-                <div className="flex h-9 items-center justify-between rounded-lg border border-border bg-surface px-3 text-sm font-semibold text-navy">
+                <div className="flex h-9 items-center justify-between rounded-lg border border-border bg-surface px-3 text-sm font-semibold text-navy dark:bg-[#081A21] dark:text-white">
                   <span>{editing.scoringType}</span>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-navy/55">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-navy/55 dark:text-[#9FC3CC]">
                     <Lock className="h-3 w-3" /> Immutable
                   </span>
                 </div>
