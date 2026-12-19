@@ -2,6 +2,7 @@ import { newId, type PaginationMeta, type ServicesAccessMap } from "@/contracts/
 import type {
   AccessBindingEntity,
   ActionEntity,
+  ActiveSessionEntity,
   AuthUser,
   ResourceEntity,
   RoleEntity,
@@ -32,7 +33,7 @@ import type {
   CakfestTimeline,
 } from "@/contracts/cakfest";
 
-const STORAGE_KEY = "sga_cms_mock_db_v6";
+const STORAGE_KEY = "sga_cms_mock_db_v7";
 
 export interface MockDbState {
   currentUserId: string | null;
@@ -44,6 +45,7 @@ export interface MockDbState {
   rolePermissions: RolePermissionEntity[];
   userRoles: UserRoleEntity[];
   accessBindings: AccessBindingEntity[];
+  sessions: ActiveSessionEntity[];
 
   sgaMissions: SgaMission[];
   sgaDivisions: SgaDivision[];
@@ -360,6 +362,69 @@ export function createSeedState(): MockDbState {
     { id: "01950000-0000-7000-8a10-000000000007", roleId: roleServiceAccount, serviceId: svcSgaId, status: "approved", note: "Service Account akses penuh", updatedBy: "Sandhy Super Admin", updatedAt: now },
     { id: "01950000-0000-7000-8a10-000000000008", roleId: roleServiceAccount, serviceId: svcUkmId, status: "approved", note: "Service Account akses penuh", updatedBy: "Sandhy Super Admin", updatedAt: now },
     { id: "01950000-0000-7000-8a10-000000000009", roleId: roleServiceAccount, serviceId: svcCakId, status: "approved", note: "Service Account akses penuh", updatedBy: "Sandhy Super Admin", updatedAt: now },
+  ];
+
+  const sessions: ActiveSessionEntity[] = [
+    {
+      id: "01950000-0000-7000-8b00-000000000001",
+      token: `mock-token-${userAdminId}`,
+      userId: userAdminId,
+      ipAddress: "103.147.8.21",
+      userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36",
+      city: "Jakarta",
+      country: "ID",
+      timezone: "Asia/Jakarta",
+      createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      expiresAt: new Date(Date.now() + 6 * 24 * 60 * 60 * 1000).toISOString(),
+    },
+    {
+      id: "01950000-0000-7000-8b00-000000000002",
+      token: "mock-token-admin-mobile-01",
+      userId: userAdminId,
+      ipAddress: "182.253.120.44",
+      userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Safari/604.1",
+      city: "Tangerang",
+      country: "ID",
+      timezone: "Asia/Jakarta",
+      createdAt: new Date(Date.now() - 26 * 60 * 60 * 1000).toISOString(),
+      expiresAt: new Date(Date.now() + 18 * 60 * 60 * 1000).toISOString(),
+    },
+    {
+      id: "01950000-0000-7000-8b00-000000000003",
+      token: `mock-token-${userSgaId}`,
+      userId: userSgaId,
+      ipAddress: "114.122.45.19",
+      userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Chrome/131.0 Safari/537.36",
+      city: "Jakarta",
+      country: "ID",
+      timezone: "Asia/Jakarta",
+      createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+      expiresAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
+    },
+    {
+      id: "01950000-0000-7000-8b00-000000000004",
+      token: "mock-token-01950000-0000-7000-8000-000000000405",
+      userId: "01950000-0000-7000-8000-000000000405",
+      ipAddress: "10.0.12.8",
+      userAgent: "Cloudflare-Worker-Client/1.0 (auth-automation)",
+      city: "Singapore",
+      country: "SG",
+      timezone: "Asia/Singapore",
+      createdAt: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
+      expiresAt: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString(),
+    },
+    {
+      id: "01950000-0000-7000-8b00-000000000005",
+      token: "mock-token-01950000-0000-7000-8000-000000000406",
+      userId: "01950000-0000-7000-8000-000000000406",
+      ipAddress: "10.0.12.14",
+      userAgent: "SGA-Service-Bot/2.1 (cakfest-sync)",
+      city: "Jakarta",
+      country: "ID",
+      timezone: "Asia/Jakarta",
+      createdAt: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString(),
+      expiresAt: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString(),
+    },
   ];
 
   // --- SGA Profile Seed (snake_case) ---
@@ -847,6 +912,7 @@ export function createSeedState(): MockDbState {
     rolePermissions,
     userRoles,
     accessBindings,
+    sessions,
     sgaMissions,
     sgaDivisions,
     sgaRoles,

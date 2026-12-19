@@ -127,6 +127,26 @@ export interface AccessBindingEntity {
   serviceName?: string;
 }
 
+/**
+ * Active User Session (selaras dengan tabel `session` di apps/auth Better Auth)
+ */
+export interface ActiveSessionEntity {
+  id: string;
+  token: string;
+  userId: string;
+  userName?: string;
+  userEmail?: string;
+  userRole?: SystemRole;
+  ipAddress: string | null;
+  userAgent: string | null;
+  city: string | null;
+  country: string | null;
+  timezone: string | null;
+  createdAt: string;
+  expiresAt: string;
+  isCurrent?: boolean;
+}
+
 export const signInFormSchema = z.object({
   email: z.string().email("Format email tidak valid"),
   password: z.string().min(1, "Password wajib diisi"),

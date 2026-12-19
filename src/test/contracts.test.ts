@@ -185,4 +185,27 @@ describe("SGA SuperApp CMS Contracts, Security & Mock Business Rules", () => {
     const all = await sgaProfileMockService.getMissions();
     expect(all.missions.some((m) => m.id === mission.id)).toBe(true);
   });
+
+  it("lists and revokes sessions while protecting the currently active session", async () => {
+    const initial = await authMockService.getSessions();
+    expect(initial.length).toBeGreaterThanOrEqual(3);
+
+    const current = initial.find((s) => s.isCurrent)!;
+    expect(current).toBeDefined();
+    await expect(authMockService.revokeSession(current.token)).rejects.toThrow(
+      "Tidak dapat mencabut sesi yang sedang aktif digunakan",
+    );
+
+    const other = initial.find((s) => !s.isCurrent)!;
+    await authMockService.revokeSession(other.token);
+    const afterSingle = await authMockService.getSessions();
+    expect(afterSingle.some((s) => s.token === other.token)).toBe(false);
+
+    const sgaEditor = afterSingle.find((s) => s.userEmail === "sga.editor@sga-cakrawala.org");
+    if (sgaEditor) {
+      await authMockService.revokeAllUserSessions(sgaEditor.userId);
+      const afterAll = await authMockService.getSessions();
+      expect(afterAll.some((s) => s.userId === sgaEditor.userId)).toBe(false);
+    }
+  });
 });

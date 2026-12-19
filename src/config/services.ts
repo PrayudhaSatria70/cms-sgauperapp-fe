@@ -7,6 +7,7 @@ import {
   Users,
   KeyRound,
   Lock,
+  MonitorSmartphone,
   Layers,
   Target,
   Briefcase,
@@ -41,6 +42,7 @@ export interface ServiceDefinition {
   homePath: string;
   accentColor: string;
   icon: LucideIcon;
+  hidden?: boolean;
   menus: ServiceNavItem[];
 }
 
@@ -58,6 +60,7 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
       { labelKey: "accessBinding", path: "/services/superapp-auth/access-binding", icon: Link2, adminOnly: true },
       { labelKey: "roles", path: "/services/superapp-auth/roles", icon: KeyRound, adminOnly: true },
       { labelKey: "registryPermissions", path: "/services/superapp-auth/permissions", icon: Lock, adminOnly: true },
+      { labelKey: "sessions", path: "/services/superapp-auth/sessions", icon: MonitorSmartphone, adminOnly: true },
     ],
   },
   {
@@ -67,6 +70,7 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     homePath: "/services/sga-profile/home",
     accentColor: "#00718b",
     icon: Building2,
+    hidden: true,
     menus: [
       { labelKey: "overview", path: "/services/sga-profile/home", icon: LayoutGrid },
       { labelKey: "missions", path: "/services/sga-profile/missions", icon: Target, resource: "mission", action: "read" },
@@ -83,6 +87,7 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     homePath: "/services/ukm-profile/home",
     accentColor: "#005B70",
     icon: GraduationCap,
+    hidden: true,
     menus: [
       { labelKey: "overview", path: "/services/ukm-profile/home", icon: LayoutGrid },
       { labelKey: "categories", path: "/services/ukm-profile/categories", icon: FolderKanban, resource: "category", action: "read" },
@@ -96,6 +101,7 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     homePath: "/services/cakfest/home",
     accentColor: "#0284A8",
     icon: Trophy,
+    hidden: true,
     menus: [
       { labelKey: "overview", path: "/services/cakfest/home", icon: LayoutGrid },
       { labelKey: "categories", path: "/services/cakfest/categories", icon: FolderKanban, resource: "category", action: "read" },
@@ -105,6 +111,8 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     ],
   },
 ];
+
+export const VISIBLE_SERVICE_DEFINITIONS = SERVICE_DEFINITIONS.filter((s) => !s.hidden);
 
 export function getServiceDefinition(id: ServiceId): ServiceDefinition {
   return SERVICE_DEFINITIONS.find((s) => s.id === id) ?? SERVICE_DEFINITIONS[0];

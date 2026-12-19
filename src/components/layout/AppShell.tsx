@@ -16,7 +16,7 @@ import {
   X,
   Check,
 } from "lucide-react";
-import { SERVICE_DEFINITIONS, type ServiceDefinition, type ServiceId } from "@/config/services";
+import { SERVICE_DEFINITIONS, VISIBLE_SERVICE_DEFINITIONS, type ServiceDefinition, type ServiceId } from "@/config/services";
 import { useAuth } from "@/app/auth-context";
 import { usePreferences } from "@/app/preferences-context";
 import { cn } from "@/utils/cn";
@@ -47,7 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const activeService = useMemo(() => resolveActiveService(pathname), [pathname]);
 
   const accessibleServices = useMemo(
-    () => SERVICE_DEFINITIONS.filter((s) => canAccessService(s.abacKey)),
+    () => VISIBLE_SERVICE_DEFINITIONS.filter((s) => canAccessService(s.abacKey)),
     [canAccessService],
   );
 
@@ -101,7 +101,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     : [];
 
   const handleSelectService = (svcId: ServiceId) => {
-    const target = SERVICE_DEFINITIONS.find((s) => s.id === svcId);
+    const target = VISIBLE_SERVICE_DEFINITIONS.find((s) => s.id === svcId);
     if (target) {
       setServiceMenuOpen(false);
       navigate(target.homePath);

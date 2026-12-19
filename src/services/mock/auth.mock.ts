@@ -3,6 +3,7 @@ import type {
   AccessBindingEntity,
   AccessStatus,
   ActionEntity,
+  ActiveSessionEntity,
   AuthPaginationInfo,
   AuthUser,
   ResourceEntity,
@@ -35,13 +36,33 @@ export const authMockService = {
         throw new ApiClientError(403, `Akun sedang ditangguhkan: ${found.banReason || "Tanpa alasan"}`);
       }
       db.currentUserId = found.id;
+      if (!db.sessions) db.sessions = [];
+      const token = `mock-token-${found.id}`;
+      const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      const existingSession = db.sessions.find((s) => s.token === token);
+      if (existingSession) {
+        existingSession.expiresAt = expiresAt;
+      } else {
+        db.sessions.unshift({
+          id: newId(),
+          token,
+          userId: found.id,
+          ipAddress: "127.0.0.1",
+          userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "Local Browser",
+          city: "Jakarta",
+          country: "ID",
+          timezone: "Asia/Jakarta",
+          createdAt: new Date().toISOString(),
+          expiresAt,
+        });
+      }
       const servicesAccess = buildServicesAccessForUser(db, found.id);
       return {
         user: sanitizeUser(found),
         session: {
-          id: newId(),
-          token: `mock-token-${found.id}`,
-          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+          id: existingSession?.id ?? newId(),
+          token,
+          expiresAt,
           userId: found.id,
           servicesAccess,
           rawServicesAccess: JSON.stringify(servicesAccess),
@@ -56,13 +77,33 @@ export const authMockService = {
       const found = db.users.find((u) => u.id === userId);
       if (!found) throw new ApiClientError(404, "User tidak ditemukan");
       db.currentUserId = found.id;
+      if (!db.sessions) db.sessions = [];
+      const token = `mock-token-${found.id}`;
+      const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      const existingSession = db.sessions.find((s) => s.token === token);
+      if (existingSession) {
+        existingSession.expiresAt = expiresAt;
+      } else {
+        db.sessions.unshift({
+          id: newId(),
+          token,
+          userId: found.id,
+          ipAddress: "127.0.0.1",
+          userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "Local Browser",
+          city: "Jakarta",
+          country: "ID",
+          timezone: "Asia/Jakarta",
+          createdAt: new Date().toISOString(),
+          expiresAt,
+        });
+      }
       const servicesAccess = buildServicesAccessForUser(db, found.id);
       return {
         user: sanitizeUser(found),
         session: {
-          id: newId(),
-          token: `mock-token-${found.id}`,
-          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+          id: existingSession?.id ?? newId(),
+          token,
+          expiresAt,
           userId: found.id,
           servicesAccess,
           rawServicesAccess: JSON.stringify(servicesAccess),
@@ -586,6 +627,65 @@ export const authMockService = {
         createdAt: new Date().toISOString(),
       });
       return { enabled: true };
+    });
+  },
+
+  // --- Sessions (selaras dengan GET/POST revoke-session di apps/auth) ---
+  async getSessions(search?: string, roleFilter?: string): Promise<ActiveSessionEntity[]> {
+    await delay();
+    const db = readMockDb();
+    const currentToken = db.currentUserId ? `mock-token-${db.currentUserId}` : null;
+    const rows = (db.sessions ?? [])
+      .map((s) => {
+        const u = db.users.find((usr) => usr.id === s.userId);
+        return {
+          ...s,
+          userName: u?.name ?? "Unknown User",
+          userEmail: u?.email ?? "—",
+          userRole: u?.role,
+          isCurrent: s.token === currentToken,
+        };
+      })
+      .filter((s) => {
+        if (roleFilter && s.userRole !== roleFilter) return false;
+        if (!search) return true;
+        const q = search.toLowerCase();
+        return (
+          (s.userName || "").toLowerCase().includes(q) ||
+          (s.userEmail || "").toLowerCase().includes(q) ||
+          (s.ipAddress || "").toLowerCase().includes(q) ||
+          (s.userAgent || "").toLowerCase().includes(q) ||
+          (s.city || "").toLowerCase().includes(q) ||
+          (s.country || "").toLowerCase().includes(q) ||
+          s.token.toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return rows;
+  },
+
+  async revokeSession(token: string): Promise<void> {
+    await delay();
+    updateMockDb((db) => {
+      const currentToken = db.currentUserId ? `mock-token-${db.currentUserId}` : null;
+      if (token === currentToken) {
+        throw new ApiClientError(400, "Tidak dapat mencabut sesi yang sedang aktif digunakan");
+      }
+      db.sessions = (db.sessions ?? []).filter((s) => s.token !== token);
+    });
+  },
+
+  async revokeAllUserSessions(userId: string): Promise<number> {
+    await delay();
+    return updateMockDb((db) => {
+      const currentToken = db.currentUserId ? `mock-token-${db.currentUserId}` : null;
+      const before = (db.sessions ?? []).length;
+      db.sessions = (db.sessions ?? []).filter((s) => {
+        if (s.userId !== userId) return true;
+        if (s.token === currentToken) return true;
+        return false;
+      });
+      return before - db.sessions.length;
     });
   },
 };

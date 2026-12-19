@@ -9,6 +9,7 @@ import { AccountsPage } from "@/features/auth/AccountsPage";
 import { AccessBindingPage } from "@/features/auth/AccessBindingPage";
 import { RolesPage } from "@/features/auth/RolesPage";
 import { PermissionsMatrixPage } from "@/features/auth/PermissionsMatrixPage";
+import { SessionsPage } from "@/features/auth/SessionsPage";
 import { SgaHomePage } from "@/features/sga-profile/SgaHomePage";
 import { SgaMissionsPage } from "@/features/sga-profile/SgaMissionsPage";
 import { SgaDivisionsPage } from "@/features/sga-profile/SgaDivisionsPage";
@@ -77,6 +78,14 @@ const router = createBrowserRouter([
         element: (
           <AccessGate abacKey={null} adminOnly>
             <PermissionsMatrixPage />
+          </AccessGate>
+        ),
+      },
+      {
+        path: "/services/superapp-auth/sessions",
+        element: (
+          <AccessGate abacKey={null} adminOnly>
+            <SessionsPage />
           </AccessGate>
         ),
       },

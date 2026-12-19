@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Lock, Sparkles } from "lucide-react";
-import { SERVICE_DEFINITIONS } from "@/config/services";
+import { VISIBLE_SERVICE_DEFINITIONS } from "@/config/services";
 import { useAuth } from "@/app/auth-context";
 import { usePreferences } from "@/app/preferences-context";
 import { services } from "@/services";
@@ -15,17 +15,9 @@ export function CatalogPage() {
   const statsQuery = useQuery({
     queryKey: ["catalog-stats"],
     queryFn: async () => {
-      const [users, sgaMembers, ukmProfiles, competitions] = await Promise.all([
-        services.auth.getUsers(1, 1),
-        services.sgaProfile.getMembers({ limit: 1 }),
-        services.ukmProfile.getProfiles({ limit: 1 }),
-        services.cakfest.getCompetitions({ limit: 1 }),
-      ]);
+      const users = await services.auth.getUsers(1, 1);
       return {
         "superapp-auth": `${users.pagination.totalUsers} Accounts`,
-        "sga-profile": `${sgaMembers.pagination.total} Members`,
-        "ukm-profile": `${ukmProfiles.pagination.total} UKM`,
-        cakfest: `${competitions.pagination.total} Events`,
       } as Record<string, string>;
     },
   });
@@ -68,8 +60,15 @@ export function CatalogPage() {
           </Badge>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {SERVICE_DEFINITIONS.map((svc) => {
+        <div
+          className={cn(
+            "grid grid-cols-1 gap-4",
+            VISIBLE_SERVICE_DEFINITIONS.length === 1
+              ? "max-w-md"
+              : "md:grid-cols-2 xl:grid-cols-4",
+          )}
+        >
+          {VISIBLE_SERVICE_DEFINITIONS.map((svc) => {
             const Icon = svc.icon;
             const allowed = canAccessService(svc.abacKey);
             const statText = statsQuery.data?.[svc.id] ?? t.common.loading;
